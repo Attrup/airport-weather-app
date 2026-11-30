@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using WeatherApp.Api.Exceptions;
-using WeatherApp.Api.Models;
+using WeatherApp.Api.Models.Domain;
+using WeatherApp.Api.Models.Responses;
 using WeatherApp.Api.Services;
 
 namespace WeatherApp.Api.Controllers;

@@ -1,7 +1,7 @@
 using WeatherApp.Api.Exceptions;
-using WeatherApp.Api.Models;
+using WeatherApp.Api.Models.Domain;
 
-namespace WeatherApp.Tests.Models;
+namespace WeatherApp.Tests.Models.Domain;
 
 public class IcaoTests
 {

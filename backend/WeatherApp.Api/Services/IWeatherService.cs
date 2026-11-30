@@ -1,4 +1,5 @@
-using WeatherApp.Api.Models;
+using WeatherApp.Api.Models.Domain;
+using WeatherApp.Api.Models.Responses;
 
 namespace WeatherApp.Api.Services;
 

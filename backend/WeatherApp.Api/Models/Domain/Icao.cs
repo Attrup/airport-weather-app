@@ -1,6 +1,6 @@
 using WeatherApp.Api.Exceptions;
 
-namespace WeatherApp.Api.Models;
+namespace WeatherApp.Api.Models.Domain;
 
 public sealed record Icao
 {

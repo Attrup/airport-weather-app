@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using WeatherApp.Api.Controllers;
-using WeatherApp.Api.Models;
+using WeatherApp.Api.Models.Domain;
+using WeatherApp.Api.Models.Responses;
 using WeatherApp.Api.Services;
 
 namespace WeatherApp.Tests.Controllers;
@@ -19,7 +20,7 @@ public class WeatherControllerTests
     [Fact]
     public async Task Airport_ValidIcao_ReturnsOkWithServiceResponse()
     {
-        var expected = new AirportWeatherResponse("EKCH");
+        var expected = new AirportWeatherResponse("EKCH", null, null, null, null, null);
         _weatherService
             .GetAirportWeatherAsync(new Icao("EKCH"), Arg.Any<CancellationToken>())
             .Returns(expected);
