@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
 using WeatherApp.Api.Controllers;
+using WeatherApp.Api.Exceptions;
 using WeatherApp.Api.Models.Domain;
 using WeatherApp.Api.Models.Responses;
 using WeatherApp.Api.Services;
@@ -32,11 +33,11 @@ public class WeatherControllerTests
     }
 
     [Fact]
-    public async Task Airport_InvalidIcao_ReturnsBadRequestWithoutCallingService()
+    public async Task Airport_InvalidIcao_ThrowsWithoutCallingService()
     {
-        var result = await _controller.Airport("EK1H", CancellationToken.None);
+        await Assert.ThrowsAsync<InvalidIcaoException>(
+            () => _controller.Airport("EK1H", CancellationToken.None));
 
-        Assert.IsType<BadRequestObjectResult>(result.Result);
         await _weatherService.DidNotReceiveWithAnyArgs()
             .GetAirportWeatherAsync(default!, default);
     }

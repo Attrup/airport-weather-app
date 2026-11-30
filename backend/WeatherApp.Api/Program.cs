@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using WeatherApp.Api.Clients;
+using WeatherApp.Api.Middleware;
 using WeatherApp.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +9,8 @@ builder.Services.AddControllers()
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
+builder.Services.AddExceptionHandler<WeatherExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 builder.Services.AddScoped<IWeatherService, WeatherService>();
 builder.Services.AddHttpClient<IWeatherApiClient, WeatherApiClient>(client =>
@@ -19,6 +22,8 @@ builder.Services.AddHttpClient<IWeatherApiClient, WeatherApiClient>(client =>
 });
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
