@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using WeatherApp.Api.Exceptions;
 using WeatherApp.Api.Models;
 using WeatherApp.Api.Services;
 
@@ -9,9 +10,26 @@ namespace WeatherApp.Api.Controllers;
 public class WeatherController(IWeatherService weatherService) : ControllerBase
 {
     [HttpGet("airport/{icao}")]
+    [ProducesResponseType<AirportWeatherResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<AirportWeatherResponse>> Airport(string icao, CancellationToken cancellationToken)
     {
-        var response = await weatherService.GetAirportWeatherAsync(icao, cancellationToken);
+        Icao parsedIcao;
+        try
+        {
+            parsedIcao = new Icao(icao);
+        }
+        catch (InvalidIcaoException ex)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Invalid ICAO code",
+                Detail = ex.Message
+            });
+        }
+
+        var response = await weatherService.GetAirportWeatherAsync(parsedIcao, cancellationToken);
         return Ok(response);
     }
 }

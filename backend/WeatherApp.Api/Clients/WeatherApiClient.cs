@@ -6,7 +6,7 @@ public class WeatherApiClient(HttpClient httpClient) : IWeatherApiClient
 {
     private readonly HttpClient _httpClient = httpClient;
 
-    public Task<AirportWeatherResponse> FetchAirportWeatherAsync(string icao, CancellationToken cancellationToken)
+    public Task<AirportWeatherResponse> FetchAirportWeatherAsync(Icao icao, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }
