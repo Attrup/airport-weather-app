@@ -1,14 +1,49 @@
+using System.Net;
+using System.Text.Json;
+using WeatherApp.Api.Clients.Dtos;
+using WeatherApp.Api.Exceptions;
 using WeatherApp.Api.Models.Domain;
-using WeatherApp.Api.Models.Responses;
 
 namespace WeatherApp.Api.Clients;
 
 public class WeatherApiClient(HttpClient httpClient) : IWeatherApiClient
 {
-    private readonly HttpClient _httpClient = httpClient;
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public Task<AirportWeatherResponse> FetchAirportWeatherAsync(Icao icao, CancellationToken cancellationToken)
+    public async Task<ConditionsDto> FetchAirportWeatherAsync(Icao icao, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        WeatherReportDto? report;
+        try
+        {
+            using var response = await httpClient.GetAsync($"weather/report/{icao.Value}", cancellationToken);
+
+            if (response.StatusCode == HttpStatusCode.NotFound)
+            {
+                throw new AirportNotFoundException(icao);
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new WeatherServiceUnavailableException(
+                    $"Weather API returned status {(int)response.StatusCode}.");
+            }
+
+            report = await response.Content.ReadFromJsonAsync<WeatherReportDto>(JsonOptions, cancellationToken);
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new WeatherServiceUnavailableException("Weather API could not be reached.", ex);
+        }
+        catch (JsonException ex)
+        {
+            throw new WeatherServiceUnavailableException("Weather API returned an unreadable response.", ex);
+        }
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new WeatherServiceUnavailableException("Weather API request timed out.", ex);
+        }
+
+        return report?.Report?.Conditions
+            ?? throw new WeatherNotAvailableException(icao);
     }
 }

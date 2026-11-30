@@ -6,8 +6,9 @@ namespace WeatherApp.Api.Services;
 
 public class WeatherService(IWeatherApiClient weatherApiClient) : IWeatherService
 {
-    public Task<AirportWeatherResponse> GetAirportWeatherAsync(Icao icao, CancellationToken cancellationToken)
+    public async Task<AirportWeatherResponse> GetAirportWeatherAsync(Icao icao, CancellationToken cancellationToken)
     {
-        return weatherApiClient.FetchAirportWeatherAsync(icao, cancellationToken);
+        await weatherApiClient.FetchAirportWeatherAsync(icao, cancellationToken);
+        throw new NotImplementedException();
     }
 }

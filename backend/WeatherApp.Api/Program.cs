@@ -10,7 +10,13 @@ builder.Services.AddControllers()
 builder.Services.AddOpenApi();
 
 builder.Services.AddScoped<IWeatherService, WeatherService>();
-builder.Services.AddHttpClient<IWeatherApiClient, WeatherApiClient>();
+builder.Services.AddHttpClient<IWeatherApiClient, WeatherApiClient>(client =>
+{
+    var settings = builder.Configuration.GetSection("WeatherApi");
+    client.BaseAddress = new Uri(settings["BaseUrl"]!);
+    client.Timeout = TimeSpan.FromSeconds(settings.GetValue<int>("TimeoutSeconds"));
+    client.DefaultRequestHeaders.Add("x-foreflight-odense", "true");
+});
 
 var app = builder.Build();
 
