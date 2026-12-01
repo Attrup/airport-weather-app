@@ -1,13 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Subject, of, throwError } from 'rxjs';
-import { AirportWeather } from '../../../core/models/airport-weather.model';
+import { AirportWeather, Taf } from '../../../core/models/airport-weather.model';
 import { WeatherError } from '../../../core/models/weather-error.model';
 import { WeatherService } from '../../../core/services/weather.service';
 import { AirportSearch } from '../components/airport-search/airport-search';
 import { WeatherPage } from './weather-page';
 
 describe('WeatherPage', () => {
+  const noData: AirportWeather = { icao: 'EKKL', metar: null, taf: null };
+  const emptyTaf: Taf = {
+    station: 'ekah',
+    issuedAt: null,
+    validFrom: null,
+    validTo: null,
+    rawTaf: null,
+    periods: [],
+    variations: [],
+  };
+
   const getAirportWeather = vi.fn();
   let fixture: ComponentFixture<WeatherPage>;
 
@@ -44,6 +55,7 @@ describe('WeatherPage', () => {
         windComponents: null,
         cloudLayers: null,
       },
+      taf: null,
     };
     getAirportWeather.mockReturnValue(of(weather));
 
@@ -55,7 +67,7 @@ describe('WeatherPage', () => {
   });
 
   it('says so when there is no current observation', async () => {
-    getAirportWeather.mockReturnValue(of({ icao: 'EKKL', metar: null }));
+    getAirportWeather.mockReturnValue(of({ ...noData, taf: emptyTaf }));
 
     expect(await search('EKKL')).toContain('No current observation available.');
   });
@@ -75,7 +87,7 @@ describe('WeatherPage', () => {
   });
 
   it('searches again when the same code is searched twice', async () => {
-    getAirportWeather.mockReturnValue(of(null));
+    getAirportWeather.mockReturnValue(of(noData));
 
     await search('EKCH');
     await search('EKCH');
@@ -87,7 +99,7 @@ describe('WeatherPage', () => {
     [throwError(() => new WeatherError('airport-not-found')), 'Airport not found'],
     [throwError(() => new WeatherError('service-unavailable')), 'Weather service unavailable'],
     [throwError(() => new Error('boom')), 'Unable to retrieve weather'],
-    [of(null), 'No weather report available'],
+    [of(noData), 'No weather report available'],
   ])('explains a failed search', async (result, message) => {
     getAirportWeather.mockReturnValue(result);
 

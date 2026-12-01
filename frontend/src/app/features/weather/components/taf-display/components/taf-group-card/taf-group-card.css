@@ -1,0 +1,89 @@
+.variation {
+  --mat-card-outlined-outline-color: var(--mat-sys-outline);
+  border-style: dashed;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  font: var(--mat-sys-title-medium);
+}
+
+.range {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.flight-rules {
+  padding: 2px 10px;
+  border-radius: 8px;
+  font: var(--mat-sys-label-large);
+}
+
+.vfr {
+  background: #d7f0dc;
+  color: #0b4a1d;
+}
+
+.mvfr {
+  background: #d6e6fb;
+  color: #0b3a7a;
+}
+
+.ifr {
+  background: #fbd9d9;
+  color: #7a0b0b;
+}
+
+.lifr {
+  background: #f3d6f3;
+  color: #6a0b6a;
+}
+
+.unknown {
+  background: var(--mat-sys-surface-variant);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.section-title {
+  margin: 0 0 8px;
+  font: var(--mat-sys-title-small);
+}
+
+.unchanged {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.weather {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phenomenon {
+  padding: 2px 10px;
+  border-radius: 8px;
+  font: var(--mat-sys-label-large);
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}

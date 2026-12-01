@@ -1,0 +1,47 @@
+<mat-card appearance="outlined" [class.variation]="isVariation()">
+  <mat-card-header class="header">
+    <div class="heading">
+      <span class="label">{{ label() }}</span>
+      <span class="range">{{ range() | na }}</span>
+    </div>
+    @if (flightRules(); as rules) {
+      <span class="flight-rules" [class]="rules.cssClass">{{ rules.label }}</span>
+    }
+  </mat-card-header>
+  <mat-card-content>
+    @let current = group();
+    <div class="sections">
+      <section class="section">
+        <h4 class="section-title">Wind</h4>
+        @if (current.wind; as wind) {
+          <app-wind-values [wind]="wind" />
+        } @else {
+          <p class="unchanged">Unchanged</p>
+        }
+      </section>
+      <section class="section">
+        <h4 class="section-title">Visibility</h4>
+        @if (current.visibility; as visibility) {
+          <app-visibility-values [visibility]="visibility" />
+        } @else {
+          <p class="unchanged">Unchanged</p>
+        }
+      </section>
+      <section class="section">
+        <h4 class="section-title">Cloud layers</h4>
+        @if (current.cloudLayers) {
+          <app-cloud-layers-list [layers]="current.cloudLayers" />
+        } @else {
+          <p class="unchanged">Unchanged</p>
+        }
+      </section>
+    </div>
+    @if (current.weather?.length) {
+      <ul class="weather">
+        @for (phenomenon of current.weather; track $index) {
+          <li class="phenomenon">{{ phenomenon }}</li>
+        }
+      </ul>
+    }
+  </mat-card-content>
+</mat-card>

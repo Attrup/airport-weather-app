@@ -3,4 +3,6 @@
   <dd>{{ wind()?.speedKnots | number: '1.0-0' | na: ' kt' }}</dd>
   <dt>Direction</dt>
   <dd>{{ wind()?.directionDegrees | na: '°' }}</dd>
+  <dt>Gust</dt>
+  <dd>{{ wind()?.gustKnots | number: '1.0-0' | na: ' kt' }}</dd>
 </dl>

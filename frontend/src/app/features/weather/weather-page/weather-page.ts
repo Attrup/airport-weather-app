@@ -37,9 +37,11 @@ export class WeatherPage {
         const error = this.weather.error();
         return error instanceof WeatherError ? error.type : 'unexpected';
       }
-      case 'resolved':
-        // The service emits null when the airport has no weather report.
-        return this.weather.value() === null ? 'no-weather-available' : undefined;
+      case 'resolved': {
+        // The service answers with an empty report when the airport has no weather data at all.
+        const report = this.weather.value();
+        return report && !report.metar && !report.taf ? 'no-weather-available' : undefined;
+      }
       default:
         return undefined;
     }

@@ -21,19 +21,12 @@ describe('WeatherService', () => {
   afterEach(() => http.verify());
 
   it('returns the weather for a 200 response', async () => {
-    const weather: AirportWeather = { icao: 'EKCH', metar: null };
+    const weather: AirportWeather = { icao: 'EKCH', metar: null, taf: null };
 
     const result = firstValueFrom(service.getAirportWeather('EKCH'));
     http.expectOne(url).flush(weather);
 
     expect(await result).toEqual(weather);
-  });
-
-  it('returns null for a 204 response', async () => {
-    const result = firstValueFrom(service.getAirportWeather('EKCH'));
-    http.expectOne(url).flush(null, { status: 204, statusText: 'No Content' });
-
-    expect(await result).toBeNull();
   });
 
   it.each([
