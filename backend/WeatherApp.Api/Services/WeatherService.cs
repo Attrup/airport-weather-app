@@ -1,3 +1,4 @@
+using WeatherApp.Api.Caching;
 using WeatherApp.Api.Clients;
 using WeatherApp.Api.Models.Domain;
 using WeatherApp.Api.Models.Domain.Forecasts;
@@ -9,15 +10,22 @@ using WeatherApp.Api.Models.Responses.Observations;
 
 namespace WeatherApp.Api.Services;
 
-public class WeatherService(IWeatherApiClient weatherApiClient) : IWeatherService
+public class WeatherService(
+    IWeatherApiClient weatherApiClient,
+    TtlLfuCache<Icao, AirportWeatherResponse> cache) : IWeatherService
 {
     // The weather API has no runway data, so every query uses this fixed runway heading until
     // real runway data is available. Like the METAR wind direction, it is treated as degrees true.
     private const int RunwayHeadingDegrees = 220;
 
-    public async Task<AirportWeatherResponse> GetAirportWeatherAsync(Icao icao, CancellationToken cancellationToken)
+    public Task<AirportWeatherResponse> GetAirportWeatherAsync(Icao icao, CancellationToken cancellationToken) =>
+        cache.GetOrAddAsync(icao, () => FetchAirportWeatherAsync(icao), cancellationToken);
+
+    // The cache shares a single fetch between the requests that are waiting for the same airport, so it
+    // must not depend on the cancellation of any one of them. The client's timeout bounds the fetch.
+    private async Task<AirportWeatherResponse> FetchAirportWeatherAsync(Icao icao)
     {
-        var report = await weatherApiClient.FetchAirportReportAsync(icao, cancellationToken);
+        var report = await weatherApiClient.FetchAirportReportAsync(icao, CancellationToken.None);
 
         return new AirportWeatherResponse(
             icao.Value,

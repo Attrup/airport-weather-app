@@ -1,7 +1,10 @@
 using System.Text.Json.Serialization;
+using WeatherApp.Api.Caching;
 using WeatherApp.Api.Clients;
 using WeatherApp.Api.Clients.Handlers;
 using WeatherApp.Api.Middleware;
+using WeatherApp.Api.Models.Domain;
+using WeatherApp.Api.Models.Responses;
 using WeatherApp.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +15,15 @@ builder.Services.AddControllers()
 builder.Services.AddOpenApi();
 builder.Services.AddExceptionHandler<WeatherExceptionHandler>();
 builder.Services.AddProblemDetails();
+
+// The cache is shared by all requests, so it is a singleton. The service stays scoped and gets that same
+// instance. The cache is created here, at start-up, so that invalid settings stop the application right away.
+var weatherCache = builder.Configuration.GetSection("WeatherCache");
+builder.Services.AddSingleton(new TtlLfuCache<Icao, AirportWeatherResponse>(
+    new TtlLfuCacheOptions(
+        TimeSpan.FromMinutes(weatherCache.GetValue<double>("TtlMinutes")),
+        weatherCache.GetValue<int>("MaxEntries")),
+    TimeProvider.System));
 
 builder.Services.AddScoped<IWeatherService, WeatherService>();
 var weatherApi = builder.Configuration.GetSection("WeatherApi");

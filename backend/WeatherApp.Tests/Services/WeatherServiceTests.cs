@@ -1,9 +1,13 @@
+using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
+using WeatherApp.Api.Caching;
 using WeatherApp.Api.Clients;
+using WeatherApp.Api.Exceptions;
 using WeatherApp.Api.Models.Domain;
 using WeatherApp.Api.Models.Domain.Conditions;
 using WeatherApp.Api.Models.Domain.Forecasts;
 using WeatherApp.Api.Models.Domain.Observations;
+using WeatherApp.Api.Models.Responses;
 using WeatherApp.Api.Models.Responses.Conditions;
 using WeatherApp.Api.Services;
 
@@ -12,12 +16,16 @@ namespace WeatherApp.Tests.Services;
 public class WeatherServiceTests
 {
     private readonly IWeatherApiClient _client = Substitute.For<IWeatherApiClient>();
+    private readonly FakeTimeProvider _time = new();
+    private readonly TtlLfuCache<Icao, AirportWeatherResponse> _cache;
     private readonly WeatherService _service;
     private readonly Icao _icao = new("EKCH");
 
     public WeatherServiceTests()
     {
-        _service = new WeatherService(_client);
+        _cache = new TtlLfuCache<Icao, AirportWeatherResponse>(
+            new TtlLfuCacheOptions(TimeSpan.FromMinutes(30), MaxEntries: 5), _time);
+        _service = new WeatherService(_client, _cache);
     }
 
     [Fact]
@@ -154,6 +162,70 @@ public class WeatherServiceTests
         Assert.Equal("EKCH", result.Icao);
         Assert.Null(result.Metar);
         Assert.Null(result.Taf);
+    }
+
+    [Fact]
+    public async Task GetAirportWeatherAsync_RepeatedRequest_IsServedFromTheCache()
+    {
+        ReturnsReport(new AirportReport(null, null));
+
+        var first = await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
+        var second = await _service.GetAirportWeatherAsync(new Icao(" ekch "), CancellationToken.None);
+
+        Assert.Same(first, second);
+        await _client.Received(1).FetchAirportReportAsync(_icao, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetAirportWeatherAsync_DifferentAirports_AreCachedSeparately()
+    {
+        _client.FetchAirportReportAsync(Arg.Any<Icao>(), Arg.Any<CancellationToken>())
+            .Returns(new AirportReport(null, null));
+
+        var ekch = await _service.GetAirportWeatherAsync(new Icao("EKCH"), CancellationToken.None);
+        var egll = await _service.GetAirportWeatherAsync(new Icao("EGLL"), CancellationToken.None);
+
+        Assert.Equal("EKCH", ekch.Icao);
+        Assert.Equal("EGLL", egll.Icao);
+        await _client.Received(2).FetchAirportReportAsync(Arg.Any<Icao>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetAirportWeatherAsync_AfterTheCacheExpires_FetchesAgain()
+    {
+        ReturnsReport(new AirportReport(null, null));
+
+        await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
+        _time.Advance(TimeSpan.FromMinutes(30));
+        await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
+
+        await _client.Received(2).FetchAirportReportAsync(_icao, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetAirportWeatherAsync_WhenTheFetchFails_DoesNotCacheTheFailure()
+    {
+        _client.FetchAirportReportAsync(_icao, Arg.Any<CancellationToken>()).Returns(
+            Task.FromException<AirportReport>(new WeatherServiceUnavailableException("down")),
+            Task.FromResult(new AirportReport(null, null)));
+
+        await Assert.ThrowsAsync<WeatherServiceUnavailableException>(
+            () => _service.GetAirportWeatherAsync(_icao, CancellationToken.None));
+        var result = await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
+
+        Assert.Equal("EKCH", result.Icao);
+    }
+
+    [Fact]
+    public async Task GetAirportWeatherAsync_ServicesSharingTheCache_FetchOnlyOnce()
+    {
+        ReturnsReport(new AirportReport(null, null));
+        var otherRequestsService = new WeatherService(_client, _cache);
+
+        await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
+        await otherRequestsService.GetAirportWeatherAsync(_icao, CancellationToken.None);
+
+        await _client.Received(1).FetchAirportReportAsync(_icao, Arg.Any<CancellationToken>());
     }
 
     private static TafGroup StatingNothing(TafGroupKind kind, int? probability = null) =>
