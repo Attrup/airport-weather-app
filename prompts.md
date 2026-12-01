@@ -98,3 +98,28 @@ Instead of manually handling in-flight call cancellation and state modelling, pl
 
 **Follow up:**
 Lets make the front end a bit more interesting by also including appropriate icons in each card. Also make their border blue to add some color. Finally center the search bar component
+
+---
+## Task 03
+
+We now need to add a new feature, that displays Wind Components namely Headwind and Crosswind.
+They have to be derived based on the wind direction which is already fetched as part of the "conditions" and the runway direction which is not.
+
+Head- and crosswind can be computed using the following pseudo math:
+
+delta = toRadians(wind_direction - runway_direction)
+Headwind = Windspeed * Cos(delta)
+Crosswind = Windspeed * Sin(delta)
+
+As we don't have runway directions, use a fixed runway direction of 220 degrees for all queries. Make this a constant with a clear comment as to why that is this way.
+
+In the backend this should be implemented by introducing a new METAR domain model. This model should be returned in place of the ConditionsDto from the WeatherApiClient, and accepted by the service. 
+
+The calculations should live as public methods (one for headwind and one for crosswind) on the domain model, such that they can be easily called by the service when creating the AirportWeatherResponse, which in turn should be extended with a new public sealed record to support this.
+
+In the front end, add a new card for showing the new data as well.
+Display the results as "XXXkts Headwind" (or Tailwind) and "YYYkts from Left" (or Right) and not as pure numbers.
+As they rely on nullable values they should follow the established logic of null meaning N/A
+
+Sketch out an implementation plan for this including unit tests in both front and backend
+
