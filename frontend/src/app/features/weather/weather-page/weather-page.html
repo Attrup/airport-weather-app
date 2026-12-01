@@ -1,7 +1,15 @@
 <main class="page">
   <h1 class="title">Airport Weather</h1>
-  <app-airport-search />
+  <app-airport-search [loading]="weather.isLoading()" (search)="search($event)" />
   <section class="results" aria-live="polite">
-    <app-weather-empty-state />
+    @if (weather.isLoading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Loading weather" />
+    } @else if (errorType(); as type) {
+      <app-weather-error-state [type]="type" [icao]="query()?.icao ?? ''" />
+    } @else if (weather.value(); as weather) {
+      <app-weather-display [weather]="weather" />
+    } @else {
+      <app-weather-empty-state />
+    }
   </section>
 </main>

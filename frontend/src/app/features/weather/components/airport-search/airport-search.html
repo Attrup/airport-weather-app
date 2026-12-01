@@ -16,7 +16,7 @@
       <mat-error>Enter a four-letter ICAO code using letters A–Z only.</mat-error>
     }
   </mat-form-field>
-  <button class="submit" mat-flat-button type="submit" [disabled]="icao.invalid">
+  <button class="submit" mat-flat-button type="submit" [disabled]="icao.invalid || loading()">
     <mat-icon>search</mat-icon>
     Search
   </button>

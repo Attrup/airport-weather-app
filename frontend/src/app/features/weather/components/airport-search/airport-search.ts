@@ -1,4 +1,4 @@
-import { Component, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -21,6 +21,7 @@ const icaoPattern = /^\s*[A-Za-z]{4}\s*$/;
   styleUrl: './airport-search.css',
 })
 export class AirportSearch {
+  readonly loading = input(false);
   readonly search = output<string>();
 
   protected readonly icao = new FormControl('', {
@@ -30,7 +31,7 @@ export class AirportSearch {
   protected readonly form = new FormGroup({ icao: this.icao });
 
   protected submit(): void {
-    if (this.icao.invalid) {
+    if (this.icao.invalid || this.loading()) {
       return;
     }
     this.search.emit(this.icao.value.trim());

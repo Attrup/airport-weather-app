@@ -42,4 +42,13 @@ describe('AirportSearch', () => {
 
     expect(searched).toEqual([expected]);
   });
+
+  it('does not search while a search is in progress', async () => {
+    fixture.componentRef.setInput('loading', true);
+    await type('EKCH');
+    searchButton().click();
+
+    expect(searchButton().disabled).toBe(true);
+    expect(searched).toEqual([]);
+  });
 });
