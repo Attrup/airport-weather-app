@@ -1,4 +1,6 @@
-namespace WeatherApp.Api.Models.Domain;
+using WeatherApp.Api.Models.Domain.Conditions;
+
+namespace WeatherApp.Api.Models.Domain.Observations;
 
 /// <summary>
 /// The parts of a METAR report that the application uses. A value is null when the

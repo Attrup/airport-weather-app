@@ -1,6 +1,7 @@
-using WeatherApp.Api.Models.Domain;
+using WeatherApp.Api.Models.Domain.Conditions;
+using WeatherApp.Api.Models.Responses.Conditions;
 
-namespace WeatherApp.Api.Models.Responses;
+namespace WeatherApp.Api.Models.Responses.Observations;
 
 public sealed record MetarResponse(
     DateTimeOffset? ObservedAt,

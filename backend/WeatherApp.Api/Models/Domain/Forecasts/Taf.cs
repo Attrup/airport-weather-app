@@ -1,4 +1,4 @@
-namespace WeatherApp.Api.Models.Domain;
+namespace WeatherApp.Api.Models.Domain.Forecasts;
 
 /// <summary>
 /// A terminal aerodrome forecast. The groups are split in two lists, both ordered by start time:

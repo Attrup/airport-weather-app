@@ -1,6 +1,11 @@
 using WeatherApp.Api.Clients;
 using WeatherApp.Api.Models.Domain;
+using WeatherApp.Api.Models.Domain.Forecasts;
+using WeatherApp.Api.Models.Domain.Observations;
 using WeatherApp.Api.Models.Responses;
+using WeatherApp.Api.Models.Responses.Conditions;
+using WeatherApp.Api.Models.Responses.Forecasts;
+using WeatherApp.Api.Models.Responses.Observations;
 
 namespace WeatherApp.Api.Services;
 

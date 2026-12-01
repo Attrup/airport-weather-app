@@ -1,4 +1,4 @@
-namespace WeatherApp.Api.Models.Domain;
+namespace WeatherApp.Api.Models.Domain.Forecasts;
 
 public enum TafGroupKind
 {

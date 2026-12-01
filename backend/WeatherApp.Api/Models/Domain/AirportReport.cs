@@ -1,3 +1,6 @@
+using WeatherApp.Api.Models.Domain.Forecasts;
+using WeatherApp.Api.Models.Domain.Observations;
+
 namespace WeatherApp.Api.Models.Domain;
 
 /// <summary>

@@ -1,6 +1,6 @@
-using WeatherApp.Api.Models.Domain;
+using WeatherApp.Api.Models.Domain.Observations;
 
-namespace WeatherApp.Tests.Models.Domain;
+namespace WeatherApp.Tests.Models.Domain.Observations;
 
 public class MetarTests
 {

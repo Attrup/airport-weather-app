@@ -1,4 +1,4 @@
-namespace WeatherApp.Api.Models.Responses;
+namespace WeatherApp.Api.Models.Responses.Forecasts;
 
 /// <summary>
 /// A forecast. The periods are the timeline of prevailing conditions, and the variations are

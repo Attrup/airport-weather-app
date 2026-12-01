@@ -3,6 +3,9 @@ using System.Text;
 using WeatherApp.Api.Clients;
 using WeatherApp.Api.Exceptions;
 using WeatherApp.Api.Models.Domain;
+using WeatherApp.Api.Models.Domain.Conditions;
+using WeatherApp.Api.Models.Domain.Forecasts;
+using WeatherApp.Api.Models.Domain.Observations;
 
 namespace WeatherApp.Tests.Clients;
 

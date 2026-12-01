@@ -1,4 +1,6 @@
-namespace WeatherApp.Api.Models.Domain;
+using WeatherApp.Api.Models.Domain.Conditions;
+
+namespace WeatherApp.Api.Models.Domain.Forecasts;
 
 /// <summary>
 /// One group of a forecast. A value is null when the group does not state it, which usually

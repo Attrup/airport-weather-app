@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using WeatherApp.Api.Clients.Dtos;
-using WeatherApp.Api.Models.Domain;
+using WeatherApp.Api.Models.Domain.Conditions;
+using WeatherApp.Api.Models.Domain.Forecasts;
 
 namespace WeatherApp.Api.Clients;
 

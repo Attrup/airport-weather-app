@@ -1,7 +1,10 @@
 using NSubstitute;
 using WeatherApp.Api.Clients;
 using WeatherApp.Api.Models.Domain;
-using WeatherApp.Api.Models.Responses;
+using WeatherApp.Api.Models.Domain.Conditions;
+using WeatherApp.Api.Models.Domain.Forecasts;
+using WeatherApp.Api.Models.Domain.Observations;
+using WeatherApp.Api.Models.Responses.Conditions;
 using WeatherApp.Api.Services;
 
 namespace WeatherApp.Tests.Services;

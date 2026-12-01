@@ -1,3 +1,6 @@
+using WeatherApp.Api.Models.Domain.Conditions;
+using WeatherApp.Api.Models.Responses.Conditions;
+
 namespace WeatherApp.Api.Clients.Dtos;
 
 internal sealed record WeatherReportDto(ReportDto? Report);

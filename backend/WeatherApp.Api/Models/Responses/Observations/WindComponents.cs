@@ -1,4 +1,4 @@
-namespace WeatherApp.Api.Models.Responses;
+namespace WeatherApp.Api.Models.Responses.Observations;
 
 /// <summary>
 /// The wind relative to a runway. A negative headwind is a tailwind, and a negative crosswind
