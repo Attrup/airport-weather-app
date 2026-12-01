@@ -1,12 +1,8 @@
-import { formatDate } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
-import {
-  FlightRules,
-  TafGroup,
-  TafGroupKind,
-} from '../../../../../../core/models/airport-weather.model';
+import { FlightRules, TafGroup } from '../../../../../../core/models/airport-weather.model';
 import { NaPipe } from '../../../../../../core/pipes/na.pipe';
+import { kindLabel, timeRange } from '../../../../../../core/taf/taf-format';
 import { CloudLayersList } from '../../../shared/cloud-layers-list/cloud-layers-list';
 import { VisibilityValues } from '../../../shared/visibility-values/visibility-values';
 import { WindValues } from '../../../shared/wind-values/wind-values';
@@ -18,34 +14,6 @@ const flightRulesLabels: Record<FlightRules, string> = {
   Ifr: 'IFR',
   Lifr: 'LIFR',
 };
-
-function kindLabel(kind: TafGroupKind, probabilityPercent: number | null): string {
-  switch (kind) {
-    case 'Base':
-      return 'Initial conditions';
-    case 'From':
-      return 'New conditions';
-    case 'Becoming':
-      return 'Gradually becoming';
-    case 'Temporary':
-      return 'Temporary';
-    case 'Probable':
-      return probabilityPercent === null ? 'Probable' : `${probabilityPercent}% probability`;
-  }
-}
-
-/** A time range in UTC, leaving out the date of the end when it is the same day as the start. */
-function timeRange(from: string | null, to: string | null): string | null {
-  if (!from && !to) {
-    return null;
-  }
-
-  const format = (value: string | null, pattern: string) =>
-    value ? formatDate(value, pattern, 'en-US', 'UTC') : '?';
-  const sameDay = from && to && format(from, 'yyyy-MM-dd') === format(to, 'yyyy-MM-dd');
-
-  return `${format(from, 'd MMM, HH:mm')} – ${format(to, sameDay ? 'HH:mm' : 'd MMM, HH:mm')} UTC`;
-}
 
 @Component({
   selector: 'app-taf-group-card',

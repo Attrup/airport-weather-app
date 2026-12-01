@@ -1,4 +1,4 @@
-import { WindComponents } from '../models/airport-weather.model';
+import { Wind, WindComponents } from '../models/airport-weather.model';
 
 /**
  * The wind relative to a runway heading, in knots. This is the same calculation as the backend does for the
@@ -42,6 +42,13 @@ export function describeHeadwind(knots: number | null | undefined): string | nul
 /** Describes a crosswind component, e.g. "5 kt from Right" or "6 kt from Left", or null when it is missing. */
 export function describeCrosswind(knots: number | null | undefined): string | null {
   return describe(knots, 'from Right', 'from Left');
+}
+
+/** Describes a forecast wind, e.g. "200° at 15 kt, gusting 25 kt", or "variable at 5 kt" when it has no direction. */
+export function describeWind(wind: Wind): string {
+  const direction = wind.directionDegrees === null ? 'variable' : `${wind.directionDegrees}°`;
+  const gust = wind.gustKnots === null ? '' : `, gusting ${Math.round(wind.gustKnots)} kt`;
+  return `${direction} at ${Math.round(wind.speedKnots ?? 0)} kt${gust}`;
 }
 
 function describe(

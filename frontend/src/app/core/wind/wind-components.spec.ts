@@ -2,6 +2,7 @@ import {
   calculateWindComponents,
   describeCrosswind,
   describeHeadwind,
+  describeWind,
   toWholeKnots,
 } from './wind-components';
 
@@ -66,5 +67,15 @@ describe('toWholeKnots', () => {
     expect(toWholeKnots(2.5)).toBe(3);
     expect(toWholeKnots(-2.4)).toBe(-2);
     expect(Object.is(toWholeKnots(-0.4), 0)).toBe(true);
+  });
+});
+
+describe('describeWind', () => {
+  it.each([
+    [{ speedKnots: 15, directionDegrees: 200, gustKnots: null }, '200° at 15 kt'],
+    [{ speedKnots: 15, directionDegrees: 200, gustKnots: 24.6 }, '200° at 15 kt, gusting 25 kt'],
+    [{ speedKnots: 5, directionDegrees: null, gustKnots: null }, 'variable at 5 kt'],
+  ])('describes the wind %o as "%s"', (wind, expected) => {
+    expect(describeWind(wind)).toBe(expected);
   });
 });
