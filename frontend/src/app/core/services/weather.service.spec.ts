@@ -21,7 +21,7 @@ describe('WeatherService', () => {
   afterEach(() => http.verify());
 
   it('returns the weather for a 200 response', async () => {
-    const weather = { icao: 'EKCH', temperature: { celsius: 4 } } as AirportWeather;
+    const weather: AirportWeather = { icao: 'EKCH', metar: null };
 
     const result = firstValueFrom(service.getAirportWeather('EKCH'));
     http.expectOne(url).flush(weather);

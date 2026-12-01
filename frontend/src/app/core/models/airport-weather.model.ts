@@ -45,8 +45,7 @@ export interface CloudLayer {
   isCeiling: boolean | null;
 }
 
-export interface AirportWeather {
-  icao: string;
+export interface Metar {
   observedAt: string | null;
   rawMetar: string | null;
   temperature: Temperature | null;
@@ -55,4 +54,10 @@ export interface AirportWeather {
   wind: Wind | null;
   windComponents: WindComponents | null;
   cloudLayers: CloudLayer[] | null;
+}
+
+export interface AirportWeather {
+  icao: string;
+  /** Null when there is no current observation for the airport. */
+  metar: Metar | null;
 }

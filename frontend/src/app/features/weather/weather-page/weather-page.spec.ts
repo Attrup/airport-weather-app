@@ -34,14 +34,16 @@ describe('WeatherPage', () => {
   it('shows the weather returned for the searched airport', async () => {
     const weather: AirportWeather = {
       icao: 'EKCH',
-      observedAt: null,
-      rawMetar: null,
-      temperature: { celsius: 4 },
-      pressure: null,
-      visibility: null,
-      wind: null,
-      windComponents: null,
-      cloudLayers: null,
+      metar: {
+        observedAt: null,
+        rawMetar: null,
+        temperature: { celsius: 4 },
+        pressure: null,
+        visibility: null,
+        wind: null,
+        windComponents: null,
+        cloudLayers: null,
+      },
     };
     getAirportWeather.mockReturnValue(of(weather));
 
@@ -50,6 +52,12 @@ describe('WeatherPage', () => {
     expect(getAirportWeather).toHaveBeenCalledWith('EKCH');
     expect(text).toContain('EKCH');
     expect(text).toContain('4 °C');
+  });
+
+  it('says so when there is no current observation', async () => {
+    getAirportWeather.mockReturnValue(of({ icao: 'EKKL', metar: null }));
+
+    expect(await search('EKKL')).toContain('No current observation available.');
   });
 
   it('shows progress and prevents another search while loading', () => {

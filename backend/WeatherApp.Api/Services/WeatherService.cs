@@ -16,17 +16,18 @@ public class WeatherService(IWeatherApiClient weatherApiClient) : IWeatherServic
         var report = await weatherApiClient.FetchAirportReportAsync(icao, cancellationToken);
         var metar = report.Metar ?? throw new WeatherNotAvailableException(icao);
 
-        return new AirportWeatherResponse(
-            icao.Value,
-            metar.ObservedAt,
-            metar.RawText,
-            MapTemperature(metar),
-            MapPressure(metar),
-            MapVisibility(metar),
-            MapWind(metar),
-            MapWindComponents(metar),
-            metar.CloudLayers);
+        return new AirportWeatherResponse(icao.Value, MapMetar(metar));
     }
+
+    private static MetarResponse MapMetar(Metar metar) => new(
+        metar.ObservedAt,
+        metar.RawText,
+        MapTemperature(metar),
+        MapPressure(metar),
+        MapVisibility(metar),
+        MapWind(metar),
+        MapWindComponents(metar),
+        metar.CloudLayers);
 
     private static Temperature? MapTemperature(Metar metar) =>
         metar.TemperatureCelsius is null ? null : new Temperature(metar.TemperatureCelsius);

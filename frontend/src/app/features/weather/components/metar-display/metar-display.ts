@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
-import { AirportWeather } from '../../../../core/models/airport-weather.model';
+import { Metar } from '../../../../core/models/airport-weather.model';
 import { NaPipe } from '../../../../core/pipes/na.pipe';
 import { CloudLayersCard } from './components/cloud-layers-card/cloud-layers-card';
 import { PressureCard } from './components/pressure-card/pressure-card';
@@ -11,7 +11,7 @@ import { WindCard } from './components/wind-card/wind-card';
 import { WindComponentsCard } from './components/wind-components-card/wind-components-card';
 
 @Component({
-  selector: 'app-weather-display',
+  selector: 'app-metar-display',
   imports: [
     DatePipe,
     NaPipe,
@@ -23,9 +23,10 @@ import { WindComponentsCard } from './components/wind-components-card/wind-compo
     CloudLayersCard,
     RawMetarCard,
   ],
-  templateUrl: './weather-display.html',
-  styleUrl: './weather-display.css',
+  templateUrl: './metar-display.html',
+  styleUrl: './metar-display.css',
 })
-export class WeatherDisplay {
-  readonly weather = input.required<AirportWeather>();
+export class MetarDisplay {
+  readonly icao = input.required<string>();
+  readonly metar = input.required<Metar>();
 }

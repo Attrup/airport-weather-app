@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { AirportWeather, CloudLayer } from '../../../../core/models/airport-weather.model';
-import { WeatherDisplay } from './weather-display';
+import { CloudLayer, Metar } from '../../../../core/models/airport-weather.model';
+import { MetarDisplay } from './metar-display';
 
-describe('WeatherDisplay', () => {
-  async function render(weather: AirportWeather): Promise<HTMLElement> {
-    const fixture = TestBed.createComponent(WeatherDisplay);
-    fixture.componentRef.setInput('weather', weather);
+describe('MetarDisplay', () => {
+  async function render(metar: Metar): Promise<HTMLElement> {
+    const fixture = TestBed.createComponent(MetarDisplay);
+    fixture.componentRef.setInput('icao', 'EKCH');
+    fixture.componentRef.setInput('metar', metar);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
 
-  const empty: AirportWeather = {
-    icao: 'EKCH',
+  const empty: Metar = {
     observedAt: null,
     rawMetar: null,
     temperature: null,
@@ -24,7 +24,6 @@ describe('WeatherDisplay', () => {
 
   it('shows every group of the weather', async () => {
     const element = await render({
-      icao: 'EKCH',
       observedAt: '2026-11-30T17:51:00+00:00',
       rawMetar: 'METAR EKCH 301751Z 19009KT 6000 BKN004 04/04 Q1028',
       temperature: { celsius: 4 },
