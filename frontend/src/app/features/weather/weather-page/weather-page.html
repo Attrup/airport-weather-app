@@ -75,7 +75,11 @@
 
 <ng-template #metarSection let-report>
   @if (report.metar; as metar) {
-    <app-metar-display [icao]="report.icao" [metar]="metar" />
+    <app-metar-display
+      [icao]="report.icao"
+      [runwayHeadingDegrees]="report.runwayHeadingDegrees"
+      [metar]="metar"
+    />
   } @else {
     <h2 class="heading">Current Weather at {{ report.icao }}</h2>
     <p class="note">No current observation available.</p>

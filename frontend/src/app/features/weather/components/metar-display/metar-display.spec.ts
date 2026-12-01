@@ -6,6 +6,7 @@ describe('MetarDisplay', () => {
   async function render(metar: Metar): Promise<HTMLElement> {
     const fixture = TestBed.createComponent(MetarDisplay);
     fixture.componentRef.setInput('icao', 'EKCH');
+    fixture.componentRef.setInput('runwayHeadingDegrees', 220);
     fixture.componentRef.setInput('metar', metar);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
@@ -30,7 +31,7 @@ describe('MetarDisplay', () => {
       pressure: { hectopascals: 1028, inchesOfMercury: 30.36, reportedInHectopascals: true },
       visibility: { meters: 6000, statuteMiles: 3.73 },
       wind: { speedKnots: 9, directionDegrees: 190, gustKnots: 15 },
-      windComponents: { runwayHeadingDegrees: 220, headwindKnots: 8.6, crosswindKnots: -5.2 },
+      windComponents: { headwindKnots: 8.6, crosswindKnots: -5.2 },
       cloudLayers: [{ coverage: 'Broken', altitudeFeet: 400, isCeiling: true }],
     });
     const text = element.textContent ?? '';

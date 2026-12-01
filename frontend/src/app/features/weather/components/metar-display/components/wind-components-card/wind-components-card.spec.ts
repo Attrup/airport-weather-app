@@ -6,13 +6,13 @@ describe('WindComponentsCard', () => {
   async function render(windComponents: WindComponents | null): Promise<string[]> {
     const fixture = TestBed.createComponent(WindComponentsCard);
     fixture.componentRef.setInput('windComponents', windComponents);
+    fixture.componentRef.setInput('runwayHeadingDegrees', 220);
     await fixture.whenStable();
     const lines = (fixture.nativeElement as HTMLElement).querySelectorAll('dd');
     return Array.from(lines).map((line) => line.textContent?.trim() ?? '');
   }
 
   const components = (headwindKnots: number | null, crosswindKnots: number | null) => ({
-    runwayHeadingDegrees: 220,
     headwindKnots,
     crosswindKnots,
   });
@@ -33,6 +33,7 @@ describe('WindComponentsCard', () => {
   it('labels each value and states the runway heading', async () => {
     const fixture = TestBed.createComponent(WindComponentsCard);
     fixture.componentRef.setInput('windComponents', components(1, 1));
+    fixture.componentRef.setInput('runwayHeadingDegrees', 220);
     await fixture.whenStable();
     const text = fixture.nativeElement.textContent;
 

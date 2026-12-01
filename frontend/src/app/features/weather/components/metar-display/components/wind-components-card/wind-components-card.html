@@ -2,9 +2,9 @@
   <mat-card-header>
     <mat-icon mat-card-avatar class="icon">explore</mat-icon>
     <mat-card-title>Wind components</mat-card-title>
-    @if (windComponents(); as components) {
+    @if (windComponents()) {
       <mat-card-subtitle class="subtitle"
-        >Runway heading {{ components.runwayHeadingDegrees }}°</mat-card-subtitle
+        >Runway heading {{ runwayHeadingDegrees() }}°</mat-card-subtitle
       >
     }
   </mat-card-header>

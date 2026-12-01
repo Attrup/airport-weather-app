@@ -29,6 +29,7 @@ public class WeatherService(
 
         return new AirportWeatherResponse(
             icao.Value,
+            RunwayHeadingDegrees,
             report.Metar is null ? null : MapMetar(report.Metar),
             report.Taf is null ? null : MapTaf(report.Taf));
     }
@@ -65,7 +66,7 @@ public class WeatherService(
 
         return headwind is null && crosswind is null
             ? null
-            : new WindComponents(RunwayHeadingDegrees, headwind, crosswind);
+            : new WindComponents(headwind, crosswind);
     }
 
     private static TafResponse MapTaf(Taf taf) => new(

@@ -28,5 +28,6 @@ import { WindComponentsCard } from './components/wind-components-card/wind-compo
 })
 export class MetarDisplay {
   readonly icao = input.required<string>();
+  readonly runwayHeadingDegrees = input.required<number>();
   readonly metar = input.required<Metar>();
 }

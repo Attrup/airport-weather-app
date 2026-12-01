@@ -34,6 +34,7 @@ function describe(
 })
 export class WindComponentsCard {
   readonly windComponents = input.required<WindComponents | null>();
+  readonly runwayHeadingDegrees = input.required<number>();
 
   protected readonly headwind = computed(() =>
     describe(this.windComponents()?.headwindKnots, 'Headwind', 'Tailwind'),

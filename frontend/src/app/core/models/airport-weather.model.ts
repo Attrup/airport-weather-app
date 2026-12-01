@@ -33,7 +33,6 @@ export interface Wind {
 }
 
 export interface WindComponents {
-  runwayHeadingDegrees: number;
   /** Negative is a tailwind. */
   headwindKnots: number | null;
   /** Negative is a wind from the left. */
@@ -89,6 +88,8 @@ export interface Taf {
 
 export interface AirportWeather {
   icao: string;
+  /** The runway heading that wind components are relative to, the same for every airport for now. */
+  runwayHeadingDegrees: number;
   /** Null when there is no current observation for the airport. */
   metar: Metar | null;
   /** Null when there is no forecast for the airport. */

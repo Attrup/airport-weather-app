@@ -7,7 +7,10 @@
   <app-pressure-card [pressure]="metar().pressure" />
   <app-visibility-card [visibility]="metar().visibility" />
   <app-wind-card [wind]="metar().wind" />
-  <app-wind-components-card [windComponents]="metar().windComponents" />
+  <app-wind-components-card
+    [windComponents]="metar().windComponents"
+    [runwayHeadingDegrees]="runwayHeadingDegrees()"
+  />
   <app-cloud-layers-card class="wide" [layers]="metar().cloudLayers" />
   <app-raw-text-card class="wide" title="Raw METAR" [text]="metar().rawMetar" />
 </div>

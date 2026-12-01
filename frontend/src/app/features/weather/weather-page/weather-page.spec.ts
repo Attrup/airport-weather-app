@@ -12,7 +12,12 @@ import { AirportSearch } from '../components/airport-search/airport-search';
 import { WeatherPage } from './weather-page';
 
 describe('WeatherPage', () => {
-  const noData: AirportWeather = { icao: 'EKKL', metar: null, taf: null };
+  const noData: AirportWeather = {
+    icao: 'EKKL',
+    runwayHeadingDegrees: 220,
+    metar: null,
+    taf: null,
+  };
   const emptyTaf: Taf = {
     station: 'ekah',
     issuedAt: null,
@@ -24,6 +29,7 @@ describe('WeatherPage', () => {
   };
   const withMetar: AirportWeather = {
     icao: 'EKCH',
+    runwayHeadingDegrees: 220,
     metar: {
       observedAt: null,
       rawMetar: null,

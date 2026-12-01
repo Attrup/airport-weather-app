@@ -56,7 +56,7 @@ public class WeatherServiceTests
         Assert.Equal(new Pressure(1028.0, 30.36, true), result.Metar!.Pressure);
         Assert.Equal(new Visibility(6000.0, 3.73), result.Metar!.Visibility);
         Assert.Equal(new Wind(9.0, 190, 15.0), result.Metar!.Wind);
-        Assert.Equal(220, result.Metar!.WindComponents!.RunwayHeadingDegrees);
+        Assert.Equal(220, result.RunwayHeadingDegrees);
         Assert.Equal(layers, result.Metar!.CloudLayers);
     }
 
@@ -86,7 +86,7 @@ public class WeatherServiceTests
         var result = await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
 
         var components = result.Metar!.WindComponents!;
-        Assert.Equal(220, components.RunwayHeadingDegrees);
+        Assert.Equal(220, result.RunwayHeadingDegrees);
         Assert.Equal(8.66, components.HeadwindKnots!.Value, precision: 2);
         Assert.Equal(5.0, components.CrosswindKnots!.Value, precision: 2);
     }
