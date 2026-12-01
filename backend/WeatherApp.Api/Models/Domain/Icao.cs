@@ -12,7 +12,7 @@ public sealed record Icao
     {
         if (value is null)
         {
-            throw new InvalidIcaoException("ICAO code must not be null.");
+            throw new InvalidIcaoException("ICAO code must not be empty.");
         }
 
         var normalised = value.Trim();

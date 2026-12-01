@@ -15,7 +15,7 @@ public class WeatherController(IWeatherService weatherService) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]
-    public async Task<ActionResult<AirportWeatherResponse>> Airport(string icao, CancellationToken cancellationToken)
+    public async Task<ActionResult<AirportWeatherResponse>> Airport(string? icao, CancellationToken cancellationToken)
     {
         var response = await weatherService.GetAirportWeatherAsync(new Icao(icao), cancellationToken);
         return Ok(response);

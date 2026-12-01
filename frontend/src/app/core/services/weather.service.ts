@@ -32,11 +32,5 @@ function toWeatherError(error: unknown): WeatherError {
     return new WeatherError('unexpected');
   }
 
-  const type = errorTypesByCode[error.error?.code];
-  if (type) {
-    return new WeatherError(type);
-  }
-
-  // Requests rejected by framework validation carry no code.
-  return new WeatherError(error.status === 400 ? 'invalid-icao' : 'unexpected');
+  return new WeatherError(errorTypesByCode[error.error?.code] ?? 'unexpected');
 }

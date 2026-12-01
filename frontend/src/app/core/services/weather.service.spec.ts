@@ -38,7 +38,6 @@ describe('WeatherService', () => {
 
   it.each([
     [400, { code: 'invalid-icao' }, 'invalid-icao'],
-    [400, { errors: {} }, 'invalid-icao'],
     [404, { code: 'airport-not-found' }, 'airport-not-found'],
     [503, { code: 'weather-service-unavailable' }, 'service-unavailable'],
     [500, null, 'unexpected'],
