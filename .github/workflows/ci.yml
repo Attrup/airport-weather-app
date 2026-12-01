@@ -35,7 +35,7 @@ jobs:
         run: dotnet test --no-build --verbosity normal
 
   frontend:
-    name: Frontend - Build
+    name: Frontend - Build & Test
     runs-on: ubuntu-latest
 
     defaults:
@@ -58,3 +58,6 @@ jobs:
 
       - name: Build
         run: npx ng build
+
+      - name: Run tests
+        run: npx ng test --watch=false
