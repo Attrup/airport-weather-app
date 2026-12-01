@@ -1,6 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { Router } from '@angular/router';
 import { WeatherError, WeatherErrorType } from '../../../core/models/weather-error.model';
 import { WeatherService } from '../../../core/services/weather.service';
 import { AirportSearch } from '../components/airport-search/airport-search';
@@ -24,13 +25,14 @@ import { WeatherErrorState } from '../components/weather-error-state/weather-err
 })
 export class WeatherPage {
   private readonly weatherService = inject(WeatherService);
+  private readonly router = inject(Router);
 
-  // An object, so that searching for the same code again counts as a new search.
-  protected readonly query = signal<{ icao: string } | undefined>(undefined);
+  /** The airport in the URL, if there is one. */
+  readonly icao = input<string>();
 
   protected readonly weather = rxResource({
-    params: () => this.query(),
-    stream: ({ params }) => this.weatherService.getAirportWeather(params.icao),
+    params: () => this.icao(),
+    stream: ({ params }) => this.weatherService.getAirportWeather(params),
   });
 
   protected readonly errorType = computed<WeatherErrorType | undefined>(() => {
@@ -50,6 +52,13 @@ export class WeatherPage {
   });
 
   protected search(icao: string): void {
-    this.query.set({ icao });
+    const airport = icao.toUpperCase();
+
+    if (airport === this.icao()?.toUpperCase()) {
+      // The URL would not change, so ask for the weather again.
+      this.weather.reload();
+    } else {
+      void this.router.navigate(['/', airport]);
+    }
   }
 }

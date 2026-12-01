@@ -51,4 +51,16 @@ describe('AirportSearch', () => {
     expect(searchButton().disabled).toBe(true);
     expect(searched).toEqual([]);
   });
+
+  it('shows the airport it is told about, and clears when there is none', async () => {
+    const input = () => fixture.nativeElement.querySelector('input') as HTMLInputElement;
+
+    fixture.componentRef.setInput('currentIcao', 'EKCH');
+    await fixture.whenStable();
+    expect(input().value).toBe('EKCH');
+
+    fixture.componentRef.setInput('currentIcao', undefined);
+    await fixture.whenStable();
+    expect(input().value).toBe('');
+  });
 });

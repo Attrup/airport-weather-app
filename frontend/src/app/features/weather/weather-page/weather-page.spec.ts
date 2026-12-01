@@ -1,9 +1,12 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { Subject, of, throwError } from 'rxjs';
 import { AirportWeather, Taf } from '../../../core/models/airport-weather.model';
 import { WeatherError } from '../../../core/models/weather-error.model';
 import { WeatherService } from '../../../core/services/weather.service';
+import { routes } from '../../../app.routes';
 import { AirportSearch } from '../components/airport-search/airport-search';
 import { WeatherPage } from './weather-page';
 
@@ -34,35 +37,74 @@ describe('WeatherPage', () => {
   };
 
   const getAirportWeather = vi.fn();
-  let fixture: ComponentFixture<WeatherPage>;
+  let harness: RouterTestingHarness;
 
   beforeEach(async () => {
     getAirportWeather.mockReset();
     TestBed.configureTestingModule({
-      providers: [{ provide: WeatherService, useValue: { getAirportWeather } }],
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        { provide: WeatherService, useValue: { getAirportWeather } },
+      ],
     });
-    fixture = TestBed.createComponent(WeatherPage);
-    await fixture.whenStable();
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/', WeatherPage);
   });
 
+  const page = () => harness.routeNativeElement as HTMLElement;
+
   async function search(icao: string): Promise<string> {
-    const searchBox = fixture.debugElement.query(By.directive(AirportSearch));
+    const searchBox = harness.routeDebugElement!.query(By.directive(AirportSearch));
     (searchBox.componentInstance as AirportSearch).search.emit(icao);
-    await fixture.whenStable();
-    return (fixture.nativeElement as HTMLElement).textContent ?? '';
+    await harness.fixture.whenStable();
+    return page().textContent ?? '';
+  }
+
+  async function open(url: string): Promise<string> {
+    await harness.navigateByUrl(url, WeatherPage);
+    await harness.fixture.whenStable();
+    return page().textContent ?? '';
   }
 
   it('prompts for an ICAO code before any search', () => {
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Look up airport weather');
+    expect(page().textContent).toContain('Look up airport weather');
+    expect(getAirportWeather).not.toHaveBeenCalled();
+  });
+
+  it('shows the airport of the URL, without a search', async () => {
+    getAirportWeather.mockReturnValue(of(withMetar));
+
+    const text = await open('/EKCH');
+
+    expect(getAirportWeather).toHaveBeenCalledWith('EKCH');
+    expect(text).toContain('Current Weather at EKCH');
+    expect(page().querySelector('input')?.value).toBe('EKCH');
+  });
+
+  it('goes back to the prompt when the URL has no airport', async () => {
+    getAirportWeather.mockReturnValue(of(withMetar));
+    await open('/EKCH');
+
+    const text = await open('/');
+
+    expect(text).toContain('Look up airport weather');
+    expect(page().querySelector('input')?.value).toBe('');
+  });
+
+  it('puts the searched airport in the URL, in upper case', async () => {
+    getAirportWeather.mockReturnValue(of(withMetar));
+
+    await search('ekch');
+
+    expect(TestBed.inject(Router).url).toBe('/EKCH');
+    expect(getAirportWeather).toHaveBeenCalledWith('EKCH');
   });
 
   it('shows the weather returned for the searched airport', async () => {
-    const weather = withMetar;
-    getAirportWeather.mockReturnValue(of(weather));
+    getAirportWeather.mockReturnValue(of(withMetar));
 
     const text = await search('EKCH');
 
-    expect(getAirportWeather).toHaveBeenCalledWith('EKCH');
     expect(text).toContain('EKCH');
     expect(text).toContain('4 °C');
   });
@@ -93,25 +135,22 @@ describe('WeatherPage', () => {
     expect(await search('EKCH')).toContain('No forecast available.');
   });
 
-  it('shows progress and prevents another search while loading', () => {
+  it('shows progress and prevents another search while loading', async () => {
     getAirportWeather.mockReturnValue(new Subject<AirportWeather>());
 
-    // The pending request keeps the fixture unstable, so flush change detection manually.
-    const searchBox = fixture.debugElement.query(By.directive(AirportSearch));
-    (searchBox.componentInstance as AirportSearch).search.emit('EKCH');
-    fixture.detectChanges();
-    fixture.detectChanges();
-    const element = fixture.nativeElement as HTMLElement;
+    // The pending request keeps the fixture unstable, so do not wait for it.
+    await harness.navigateByUrl('/EKCH', WeatherPage);
+    harness.detectChanges();
 
-    expect(element.querySelector('mat-progress-bar')).not.toBeNull();
-    expect(element.querySelector<HTMLButtonElement>('button')!.disabled).toBe(true);
+    expect(page().querySelector('mat-progress-bar')).not.toBeNull();
+    expect(page().querySelector<HTMLButtonElement>('button')!.disabled).toBe(true);
   });
 
-  it('searches again when the same code is searched twice', async () => {
-    getAirportWeather.mockReturnValue(of(noData));
+  it('fetches the weather again when the same airport is searched again', async () => {
+    getAirportWeather.mockReturnValue(of(withMetar));
 
     await search('EKCH');
-    await search('EKCH');
+    await search('ekch');
 
     expect(getAirportWeather).toHaveBeenCalledTimes(2);
   });
