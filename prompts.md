@@ -1,4 +1,4 @@
-## Task 01
+## Task 01 + Task 02
 
 We are going to build a full stack weather app for fetching weather at airports for pilots.
 You should never implement or change something unless I have given you direct approval for it.
