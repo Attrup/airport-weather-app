@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using WeatherApp.Api.Clients;
+using WeatherApp.Api.Clients.Handlers;
 using WeatherApp.Api.Middleware;
 using WeatherApp.Api.Services;
 
@@ -13,13 +14,21 @@ builder.Services.AddExceptionHandler<WeatherExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 builder.Services.AddScoped<IWeatherService, WeatherService>();
-builder.Services.AddHttpClient<IWeatherApiClient, WeatherApiClient>(client =>
+var weatherApi = builder.Configuration.GetSection("WeatherApi");
+var simulatedDelay = TimeSpan.FromSeconds(weatherApi.GetValue<double>("SimulatedDelaySeconds"));
+
+var weatherClient = builder.Services.AddHttpClient<IWeatherApiClient, WeatherApiClient>(client =>
 {
-    var settings = builder.Configuration.GetSection("WeatherApi");
-    client.BaseAddress = new Uri(settings["BaseUrl"]!);
-    client.Timeout = TimeSpan.FromSeconds(settings.GetValue<int>("TimeoutSeconds"));
+    client.BaseAddress = new Uri(weatherApi["BaseUrl"]!);
+    client.Timeout = TimeSpan.FromSeconds(weatherApi.GetValue<int>("TimeoutSeconds"));
     client.DefaultRequestHeaders.Add("x-foreflight-odense", "true");
 });
+
+// Simulates a slow weather API when a delay is configured, which only the development settings do.
+if (simulatedDelay > TimeSpan.Zero)
+{
+    weatherClient.AddHttpMessageHandler(() => new SimulatedLatencyHandler(simulatedDelay));
+}
 
 var app = builder.Build();
 

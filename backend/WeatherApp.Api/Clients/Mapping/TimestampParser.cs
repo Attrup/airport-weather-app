@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace WeatherApp.Api.Clients;
+namespace WeatherApp.Api.Clients.Mapping;
 
 internal static class TimestampParser
 {

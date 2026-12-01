@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using WeatherApp.Api.Clients.Dtos;
+using WeatherApp.Api.Clients.Mapping;
 using WeatherApp.Api.Exceptions;
 using WeatherApp.Api.Models.Domain;
 

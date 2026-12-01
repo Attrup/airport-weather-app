@@ -3,7 +3,7 @@ using WeatherApp.Api.Clients.Dtos;
 using WeatherApp.Api.Models.Domain.Conditions;
 using WeatherApp.Api.Models.Domain.Forecasts;
 
-namespace WeatherApp.Api.Clients;
+namespace WeatherApp.Api.Clients.Mapping;
 
 internal static partial class TafMapper
 {

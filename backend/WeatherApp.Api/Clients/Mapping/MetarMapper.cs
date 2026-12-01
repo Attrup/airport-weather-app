@@ -1,7 +1,7 @@
 using WeatherApp.Api.Clients.Dtos;
 using WeatherApp.Api.Models.Domain.Observations;
 
-namespace WeatherApp.Api.Clients;
+namespace WeatherApp.Api.Clients.Mapping;
 
 internal static class MetarMapper
 {
