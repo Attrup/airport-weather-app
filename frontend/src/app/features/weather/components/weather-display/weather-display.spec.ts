@@ -31,7 +31,7 @@ describe('WeatherDisplay', () => {
     const text = element.textContent ?? '';
 
     for (const expected of [
-      'EKCH',
+      'Current Weather at EKCH',
       '4 °C',
       '1,028 hPa',
       '30.36 inHg',

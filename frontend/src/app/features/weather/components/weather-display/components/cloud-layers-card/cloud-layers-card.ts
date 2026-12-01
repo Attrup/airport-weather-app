@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { CloudCoverage, CloudLayer } from '../../../../../../core/models/airport-weather.model';
 import { NaPipe } from '../../../../../../core/pipes/na.pipe';
@@ -21,7 +22,7 @@ const coverageLabels: Record<CloudCoverage, string> = {
 
 @Component({
   selector: 'app-cloud-layers-card',
-  imports: [MatCardModule, MatListModule, DecimalPipe, NaPipe],
+  imports: [MatCardModule, MatIconModule, MatListModule, DecimalPipe, NaPipe],
   templateUrl: './cloud-layers-card.html',
   styleUrl: './cloud-layers-card.css',
 })
