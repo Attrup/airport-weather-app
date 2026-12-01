@@ -28,3 +28,12 @@
   margin: 0 0 8px;
   font: var(--mat-sys-headline-small);
 }
+
+.tabs {
+  margin-bottom: 24px;
+}
+
+/* Material turns off pointer events on a disabled tab, which would also hide the tooltip. */
+.tab-label {
+  pointer-events: auto;
+}

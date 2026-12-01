@@ -5,32 +5,88 @@
     [loading]="weather.isLoading()"
     (search)="search($event)"
   />
-  <section class="results" aria-live="polite">
+
+  @if (report(); as current) {
+    <!-- The tab of a view without data is disabled, unless that is the view that is open. -->
+    @let noMetar = !current.metar && activeView() !== 'metar';
+    @let noTaf = !current.taf && activeView() !== 'taf';
+    <nav mat-tab-nav-bar class="tabs" [tabPanel]="panel" aria-label="Weather views">
+      <a mat-tab-link [routerLink]="['/', icao()]" [active]="activeView() === 'report'">
+        Weather Report
+      </a>
+      <a
+        mat-tab-link
+        [routerLink]="['/', icao(), 'metar']"
+        [active]="activeView() === 'metar'"
+        [disabled]="noMetar"
+      >
+        <span
+          class="tab-label"
+          [matTooltip]="'No current observation is available for ' + current.icao + '.'"
+          [matTooltipDisabled]="!noMetar"
+          >METAR</span
+        >
+      </a>
+      <a
+        mat-tab-link
+        [routerLink]="['/', icao(), 'taf']"
+        [active]="activeView() === 'taf'"
+        [disabled]="noTaf"
+      >
+        <span
+          class="tab-label"
+          [matTooltip]="'No forecast is available for ' + current.icao + '.'"
+          [matTooltipDisabled]="!noTaf"
+          >TAF</span
+        >
+      </a>
+    </nav>
+  }
+
+  <mat-tab-nav-panel #panel class="results" aria-live="polite">
     @if (weather.isLoading()) {
       <mat-progress-bar mode="indeterminate" aria-label="Loading weather" />
     } @else if (errorType(); as type) {
       <app-weather-error-state [type]="type" [icao]="icao() ?? ''" />
-    } @else if (weather.value(); as report) {
-      <div class="sections">
-        <section class="section">
-          @if (report.metar; as metar) {
-            <app-metar-display [icao]="report.icao" [metar]="metar" />
-          } @else {
-            <h2 class="heading">Current Weather at {{ report.icao }}</h2>
-            <p class="note">No current observation available.</p>
-          }
-        </section>
-        <section class="section">
-          @if (report.taf; as taf) {
-            <app-taf-display [icao]="report.icao" [taf]="taf" />
-          } @else {
-            <h2 class="heading">Forecast for {{ report.icao }}</h2>
-            <p class="note">No forecast available.</p>
-          }
-        </section>
-      </div>
+    } @else if (report(); as current) {
+      @switch (activeView()) {
+        @case ('metar') {
+          <ng-container *ngTemplateOutlet="metarSection; context: { $implicit: current }" />
+        }
+        @case ('taf') {
+          <ng-container *ngTemplateOutlet="tafSection; context: { $implicit: current }" />
+        }
+        @default {
+          <div class="sections">
+            <section class="section">
+              <ng-container *ngTemplateOutlet="metarSection; context: { $implicit: current }" />
+            </section>
+            <section class="section">
+              <ng-container *ngTemplateOutlet="tafSection; context: { $implicit: current }" />
+            </section>
+          </div>
+        }
+      }
     } @else {
       <app-weather-empty-state />
     }
-  </section>
+  </mat-tab-nav-panel>
 </main>
+
+<ng-template #metarSection let-report>
+  @if (report.metar; as metar) {
+    <app-metar-display [icao]="report.icao" [metar]="metar" />
+  } @else {
+    <h2 class="heading">Current Weather at {{ report.icao }}</h2>
+    <p class="note">No current observation available.</p>
+  }
+</ng-template>
+
+<ng-template #tafSection let-report>
+  @if (report.taf; as taf) {
+    <app-taf-display [icao]="report.icao" [taf]="taf" />
+  } @else {
+    <h2 class="heading">Forecast for {{ report.icao }}</h2>
+    <p class="note">No forecast available.</p>
+  }
+</ng-template>

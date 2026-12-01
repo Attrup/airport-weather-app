@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -35,6 +36,9 @@ describe('WeatherPage', () => {
     },
     taf: null,
   };
+
+  const withBoth: AirportWeather = { ...withMetar, taf: emptyTaf };
+  const onlyForecast: AirportWeather = { ...noData, taf: emptyTaf };
 
   const getAirportWeather = vi.fn();
   let harness: RouterTestingHarness;
@@ -164,5 +168,121 @@ describe('WeatherPage', () => {
     getAirportWeather.mockReturnValue(result);
 
     expect(await search('XXXX')).toContain(message);
+  });
+
+  describe('views', () => {
+    const tabs = () => Array.from(page().querySelectorAll<HTMLElement>('a[mat-tab-link]'));
+    const tab = (label: string) => tabs().find((link) => link.textContent?.trim() === label)!;
+    const isDisabled = (label: string) => tab(label).getAttribute('aria-disabled') === 'true';
+    const isActive = (label: string) => tab(label).classList.contains('mdc-tab--active');
+    const tooltipOf = (label: string) =>
+      harness
+        .routeDebugElement!.queryAll(By.directive(MatTooltip))
+        .find((element) => element.nativeElement.textContent.trim() === label)!
+        .injector.get(MatTooltip);
+
+    it('shows no tabs until there is weather to show', async () => {
+      expect(tabs()).toHaveLength(0);
+
+      getAirportWeather.mockReturnValue(throwError(() => new WeatherError('airport-not-found')));
+      await open('/XXXX');
+
+      expect(tabs()).toHaveLength(0);
+    });
+
+    it('shows the weather report with both sections by default', async () => {
+      getAirportWeather.mockReturnValue(of(withBoth));
+
+      const text = await open('/EKCH');
+
+      expect(tabs().map((link) => link.textContent?.trim())).toEqual([
+        'Weather Report',
+        'METAR',
+        'TAF',
+      ]);
+      expect(isActive('Weather Report')).toBe(true);
+      expect(text).toContain('Current Weather at EKCH');
+      expect(text).toContain('Forecast for EKCH');
+    });
+
+    it('shows only the current weather on the METAR view and only the forecast on the TAF view', async () => {
+      getAirportWeather.mockReturnValue(of(withBoth));
+
+      const metarText = await open('/EKCH/metar');
+      expect(isActive('METAR')).toBe(true);
+      expect(metarText).toContain('Current Weather at EKCH');
+      expect(metarText).not.toContain('Forecast for EKCH');
+
+      const tafText = await open('/EKCH/taf');
+      expect(isActive('TAF')).toBe(true);
+      expect(tafText).toContain('Forecast for EKCH');
+      expect(tafText).not.toContain('Current Weather at EKCH');
+    });
+
+    it('treats an unknown view as the weather report', async () => {
+      getAirportWeather.mockReturnValue(of(withBoth));
+
+      const text = await open('/EKCH/nonsense');
+
+      expect(isActive('Weather Report')).toBe(true);
+      expect(text).toContain('Forecast for EKCH');
+    });
+
+    it('does not fetch the weather again when the view changes', async () => {
+      getAirportWeather.mockReturnValue(of(withBoth));
+      await open('/EKCH');
+
+      tab('TAF').click();
+      await harness.fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe('/EKCH/taf');
+      tab('METAR').click();
+      await harness.fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe('/EKCH/metar');
+
+      expect(getAirportWeather).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays on the view when another airport is searched', async () => {
+      getAirportWeather.mockReturnValue(of(withBoth));
+      await open('/EKCH/taf');
+
+      await search('egll');
+
+      expect(TestBed.inject(Router).url).toBe('/EGLL/taf');
+    });
+
+    it('disables the tab of a view without data, with a tooltip that says why', async () => {
+      getAirportWeather.mockReturnValue(of(onlyForecast));
+      await open('/EKKL');
+
+      expect(isDisabled('METAR')).toBe(true);
+      expect(isDisabled('TAF')).toBe(false);
+      expect(isDisabled('Weather Report')).toBe(false);
+      expect(tooltipOf('METAR').message).toBe('No current observation is available for EKKL.');
+      expect(tooltipOf('METAR').disabled).toBe(false);
+      expect(tooltipOf('TAF').disabled).toBe(true);
+    });
+
+    it('says that the forecast is missing on the TAF view, and keeps that tab enabled', async () => {
+      getAirportWeather.mockReturnValue(of(withMetar));
+
+      const text = await open('/EKCH/taf');
+
+      expect(text).toContain('No forecast available.');
+      expect(isActive('TAF')).toBe(true);
+      expect(isDisabled('TAF')).toBe(false);
+      expect(isDisabled('METAR')).toBe(false);
+    });
+
+    it('says that the observation is missing on the METAR view, and keeps that tab enabled', async () => {
+      getAirportWeather.mockReturnValue(of(onlyForecast));
+
+      const text = await open('/EKKL/metar');
+
+      expect(text).toContain('No current observation available.');
+      expect(isActive('METAR')).toBe(true);
+      expect(isDisabled('METAR')).toBe(false);
+      expect(isDisabled('TAF')).toBe(false);
+    });
   });
 });

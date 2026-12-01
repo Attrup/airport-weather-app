@@ -11,7 +11,7 @@ describe('weatherRouteMatcher', () => {
 
   it('matches the URL without an airport', () => {
     expect(match()?.consumed).toEqual([]);
-    expect(match()?.posParams).toBeUndefined();
+    expect(match()?.posParams).toEqual({});
   });
 
   it('matches the URL with an airport and passes the airport on', () => {
@@ -21,7 +21,15 @@ describe('weatherRouteMatcher', () => {
     expect(result?.posParams?.['icao'].path).toBe('EKCH');
   });
 
+  it('matches the URL with an airport and a view, and passes both on', () => {
+    const result = match('EKCH', 'metar');
+
+    expect(result?.consumed).toHaveLength(2);
+    expect(result?.posParams?.['icao'].path).toBe('EKCH');
+    expect(result?.posParams?.['view'].path).toBe('metar');
+  });
+
   it('does not match a longer URL', () => {
-    expect(match('EKCH', 'metar')).toBeNull();
+    expect(match('EKCH', 'metar', 'more')).toBeNull();
   });
 });

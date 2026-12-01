@@ -1,15 +1,22 @@
-import { UrlMatcher } from '@angular/router';
+import { UrlMatchResult, UrlMatcher, UrlSegment } from '@angular/router';
 
 /**
- * Matches the weather page for the URLs `/` and `/EKCH`, and passes the airport on as the `icao` parameter.
- * Using one matcher for all of them means one route, so the page is reused when only the airport changes.
+ * Matches the weather page for the URLs `/`, `/EKCH` and `/EKCH/metar`, and passes the airport on as the `icao`
+ * parameter and the view as the `view` parameter. Using one matcher for all of them means one route, so the page
+ * is reused, and does not fetch again, when only the view changes.
  */
-export const weatherRouteMatcher: UrlMatcher = (segments) => {
-  if (segments.length === 0) {
-    return { consumed: [] };
+export const weatherRouteMatcher: UrlMatcher = (segments: UrlSegment[]): UrlMatchResult | null => {
+  if (segments.length > 2) {
+    return null;
   }
-  if (segments.length === 1) {
-    return { consumed: segments, posParams: { icao: segments[0] } };
+
+  const [icao, view] = segments;
+  const posParams: Record<string, UrlSegment> = {};
+  if (icao) {
+    posParams['icao'] = icao;
   }
-  return null;
+  if (view) {
+    posParams['view'] = view;
+  }
+  return { consumed: segments, posParams };
 };
