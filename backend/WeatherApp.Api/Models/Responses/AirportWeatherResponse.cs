@@ -1,3 +1,5 @@
+using WeatherApp.Api.Models.Domain;
+
 namespace WeatherApp.Api.Models.Responses;
 
 public sealed record AirportWeatherResponse(

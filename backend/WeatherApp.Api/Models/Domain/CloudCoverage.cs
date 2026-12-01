@@ -1,4 +1,4 @@
-namespace WeatherApp.Api.Models.Responses;
+namespace WeatherApp.Api.Models.Domain;
 
 public enum CloudCoverage
 {
