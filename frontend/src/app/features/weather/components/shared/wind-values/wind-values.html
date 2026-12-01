@@ -1,0 +1,6 @@
+<dl class="rows">
+  <dt>Speed</dt>
+  <dd>{{ wind()?.speedKnots | number: '1.0-0' | na: ' kt' }}</dd>
+  <dt>Direction</dt>
+  <dd>{{ wind()?.directionDegrees | na: '°' }}</dd>
+</dl>

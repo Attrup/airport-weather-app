@@ -9,7 +9,7 @@ import { NaPipe } from '../../../../../../core/pipes/na.pipe';
   selector: 'app-pressure-card',
   imports: [MatCardModule, MatIconModule, DecimalPipe, NaPipe],
   templateUrl: './pressure-card.html',
-  styleUrls: ['../weather-card.css', './pressure-card.css'],
+  styleUrls: ['../../../shared/card-icon.css', '../../../shared/rows.css', './pressure-card.css'],
 })
 export class PressureCard {
   readonly pressure = input.required<Pressure | null>();

@@ -9,5 +9,5 @@
   <app-wind-card [wind]="metar().wind" />
   <app-wind-components-card [windComponents]="metar().windComponents" />
   <app-cloud-layers-card class="wide" [layers]="metar().cloudLayers" />
-  <app-raw-metar-card class="wide" [rawMetar]="metar().rawMetar" />
+  <app-raw-text-card class="wide" title="Raw METAR" [text]="metar().rawMetar" />
 </div>

@@ -1,15 +1,14 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { Wind } from '../../../../../../core/models/airport-weather.model';
-import { NaPipe } from '../../../../../../core/pipes/na.pipe';
+import { WindValues } from '../../../shared/wind-values/wind-values';
 
 @Component({
   selector: 'app-wind-card',
-  imports: [MatCardModule, MatIconModule, DecimalPipe, NaPipe],
+  imports: [MatCardModule, MatIconModule, WindValues],
   templateUrl: './wind-card.html',
-  styleUrl: '../weather-card.css',
+  styleUrl: '../../../shared/card-icon.css',
 })
 export class WindCard {
   readonly wind = input.required<Wind | null>();

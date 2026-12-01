@@ -2,9 +2,9 @@ import { DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { Metar } from '../../../../core/models/airport-weather.model';
 import { NaPipe } from '../../../../core/pipes/na.pipe';
+import { RawTextCard } from '../shared/raw-text-card/raw-text-card';
 import { CloudLayersCard } from './components/cloud-layers-card/cloud-layers-card';
 import { PressureCard } from './components/pressure-card/pressure-card';
-import { RawMetarCard } from './components/raw-metar-card/raw-metar-card';
 import { TemperatureCard } from './components/temperature-card/temperature-card';
 import { VisibilityCard } from './components/visibility-card/visibility-card';
 import { WindCard } from './components/wind-card/wind-card';
@@ -21,7 +21,7 @@ import { WindComponentsCard } from './components/wind-components-card/wind-compo
     WindCard,
     WindComponentsCard,
     CloudLayersCard,
-    RawMetarCard,
+    RawTextCard,
   ],
   templateUrl: './metar-display.html',
   styleUrl: './metar-display.css',

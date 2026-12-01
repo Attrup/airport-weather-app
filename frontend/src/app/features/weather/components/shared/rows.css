@@ -15,14 +15,3 @@
   white-space: nowrap;
   font-weight: 500;
 }
-
-.icon {
-  flex: none;
-  align-self: center;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  border-radius: 0;
-  font-size: 24px;
-  color: var(--mat-sys-primary);
-}

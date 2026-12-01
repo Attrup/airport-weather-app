@@ -9,7 +9,7 @@ import { NaPipe } from '../../../../../../core/pipes/na.pipe';
   selector: 'app-temperature-card',
   imports: [MatCardModule, MatIconModule, DecimalPipe, NaPipe],
   templateUrl: './temperature-card.html',
-  styleUrl: '../weather-card.css',
+  styleUrls: ['../../../shared/card-icon.css', '../../../shared/rows.css'],
 })
 export class TemperatureCard {
   readonly temperature = input.required<Temperature | null>();

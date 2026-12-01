@@ -16,14 +16,3 @@
   background: var(--mat-sys-secondary-container);
   color: var(--mat-sys-on-secondary-container);
 }
-
-.icon {
-  flex: none;
-  align-self: center;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  border-radius: 0;
-  font-size: 24px;
-  color: var(--mat-sys-primary);
-}

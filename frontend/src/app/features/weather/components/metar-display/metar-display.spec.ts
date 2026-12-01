@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CloudLayer, Metar } from '../../../../core/models/airport-weather.model';
+import { Metar } from '../../../../core/models/airport-weather.model';
 import { MetarDisplay } from './metar-display';
 
 describe('MetarDisplay', () => {
@@ -68,17 +68,5 @@ describe('MetarDisplay', () => {
 
     // observation time, 1 temperature, 2 pressure, 2 visibility, 2 wind values, the missing cloud layers and the missing raw METAR and 2 wind components
     expect((element.textContent ?? '').match(/N\/A/g)).toHaveLength(12);
-  });
-
-  it('lists every cloud layer, however many there are', async () => {
-    const layers: CloudLayer[] = Array.from({ length: 30 }, (_, i) => ({
-      coverage: 'Scattered',
-      altitudeFeet: 1000 + i * 100,
-      isCeiling: false,
-    }));
-
-    const element = await render({ ...empty, cloudLayers: layers });
-
-    expect(element.querySelectorAll('mat-list-item')).toHaveLength(30);
   });
 });

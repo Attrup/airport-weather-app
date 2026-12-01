@@ -4,11 +4,6 @@
     <mat-card-title>Visibility</mat-card-title>
   </mat-card-header>
   <mat-card-content>
-    <dl class="rows">
-      <dt>Metres</dt>
-      <dd>{{ visibility()?.meters | number: '1.0-0' | na: ' m' }}</dd>
-      <dt>Statute miles</dt>
-      <dd>{{ visibility()?.statuteMiles | number: '1.0-1' | na: ' SM' }}</dd>
-    </dl>
+    <app-visibility-values [visibility]="visibility()" />
   </mat-card-content>
 </mat-card>

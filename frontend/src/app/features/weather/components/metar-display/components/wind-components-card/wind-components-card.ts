@@ -26,7 +26,11 @@ function describe(
   selector: 'app-wind-components-card',
   imports: [MatCardModule, MatIconModule, NaPipe],
   templateUrl: './wind-components-card.html',
-  styleUrls: ['../weather-card.css', './wind-components-card.css'],
+  styleUrls: [
+    '../../../shared/card-icon.css',
+    '../../../shared/rows.css',
+    './wind-components-card.css',
+  ],
 })
 export class WindComponentsCard {
   readonly windComponents = input.required<WindComponents | null>();
