@@ -1,0 +1,100 @@
+## Task 01
+
+We are going to build a full stack weather app for fetching weather at airports for pilots.
+You should never implement or change something unless I have given you direct approval for it.
+I have created a demo .NET WebAPI project, xUnit test project and an angular frontend.
+They still contain the sample demo creation code. Start by reading through them and present a plan to clean them such that we have a clean slate to work from
+
+---
+
+Lets start by focussing on the backend, here's the top level spec: 
+It should have a REST WeatherController for front end requests with the GET endpoint AirportWeather which accepts a string containing the ICAO code for an airport which the weather is to be fetched for. 
+
+This should be modeled by delegating the work for actually fetching the weather to a WeatherService, which in turn should rely on a WeatherApiClient. 
+The WeatherApiClient should call an external endpoint to fetch weather data. 
+For now, start by sketching a plan to scaffold for this. We'll then add functionality in each class one by one.
+
+---
+
+Lets start by implementing the Controller. 
+It should take the incoming icao string and create a ICAO domain model, which validates the ICAO code in the constructor. 
+Validation entails ensuring that the string is exactly 4 characters and that it contains only letters. Lets help the user by normalising to capital letters so we don't force that on the user, and trim start and end for spaces.
+However if these criteria are not met an exception should be thrown, such that the controller can respond appropriately. 
+First sketch a plan for this. This should generally include some unit tests in this case to verify the correctness of the ICAO validation logic
+
+
+**Noteworthy follow Up:**
+
+For the test project we should apply some more structure. Also 27 unit tests is too much for the implemented logic. Lets cut some of these quite redundant tests and only keep the truly meaningful ones. Focus on validating happy paths, edge cases and one or two bad inputs such as null and pure numbers. 
+One important distinction to make. You should not test the logic based on how it is implemented, how it is implemented but rather based on the specification I give you.
+
+---
+
+Next lets focus on the WeatherApiClient. But before moving on with the implementation, we need to familiarise ourselves a bit with the actual API we'll be calling. I don't have a schema for the API so we can only determine the structure and contents by querying it. 
+
+You can reach it here: https://api.foreflight.com/weather/report/{ICAO} with the header 'x-foreflight-odense' set to 'true'
+
+We will be using the METAR weather conditions in "report" -> "conditions". Specifically we're interested in the following properties:
+
+visibility,
+temperature,
+pressure,
+wind conditions (speed and direction),
+cloud layers
+
+From my initial curl it seems that there are duplicate versions of some of the entries e.g. CloudLayers has a V2. Try and determine if there is any difference between the two in what is reported.
+
+Call the endpoint with 30-50 different airports and to determine what the response looks like so we get a better understanding of how to model the response. Report your findings in a short and concise manner.
+
+**Design follow up:**
+
+To make it simpler determining what to extract from the response, lets determine what is going to be included in the AirportWeatherResponse. Multiple of the items in the list of interesting properties has multiple units provided. Lets group values by properties on the response and create records containing the different values. Also for data such as the pressure where it is provided what unit the value was reported in from the station, include this so we can display this in the front end. For CloudLayers lets use the V2 endpoint such that we get the CAVOK instead of empty. Please sketch a response model from this
+
+**Design follow up 2:**
+We need to determine how to handle missing values. While we haven't seen them in any of the requests we should not rely on this always being the case as we don't have the API spec. Lets use null for missing value, such that we don't have to resort to default values for our types, that might be misleading
+
+---
+
+Lets now implement the WeatherApiClient. It should call the external API using the URL and header I provided earlier.
+For now lets just deserialise the conditions section, and the parts of that section needed by the AirportWeatherResponse.
+
+We should not assume that this API is always available, so be prepared to catch erroneous responses and respond appropriately.
+Note that we should differ between airport not found due to a unknown ICAO code and the service being unavailable.
+Please create a plan for this impl
+
+---
+
+To handle all the exceptions we are now throwing, lets implement some middleware that processes these such that the controller itself can be kept slim and readable. Please propose a plan for a middleware setup that can catch and translate all our custom exceptions being thrown.
+For this, convert all the custom exceptions to derive from the same base exception.
+
+---
+
+Lets go on to the front end. To not make it basic HTML and to simplify it we should use the Angular Material UI. I have added it to the front-end project.
+The frontend should display a component with a text input for the user to enter an ICAO code that also applies some input validation, i.e. only 4 letters and ASCII letters only. We don't want to enforce capitalisation. We should also have a search button that in turn calls the service with the supplied Icao code.
+
+Below this should be an area where the response is displayed. Initially it should display a suitable empty state component prompting the user to enter an ICAO code to fetch the current weather for an airport.
+
+When the airport weather data is returned it should be displayed in a clear and easy to read manner, ideally following all the structure i.e. grouping of the AirportWeatherResponse. As there can be multiple cloud layer readings, the UI should support a potentially long list of these.
+
+Null data should be displayed as N/A, (Create a pipe for this to easily apply in the HTML)
+
+In case the Backend call returns anything but a 200 OK, a suitable error state should be displayed. If it is due to the airport not existing, this should be made clear to the user. AS is the case for invalid ICAO codes. Weather API errors should benefit from our good exception messages in the backend and prompt the user to try again later.
+
+Also add a CORS proxy to call the localhost backend URL here in dev mode.
+
+Structure wise lets create standalone components for each detail, such that it is separated and each component is kept concise and readable.
+This should extend to the top where a weather-page should be the top level component, in turn containing a search component and display / error component etc.
+
+Please sketch a plan for this
+
+**Follow up (after some back and forth on the structure and naming):**
+
+This looks good architecture wise.
+Please split this plan up into suitable standalone chunks such that we can implement them one by
+one and present a revised plan that implements this in stages
+
+**Follow up:**
+Instead of manually handling in-flight call cancellation and state modelling, please look in to the Angular Resource() and determine if that is not a good fit for this application to keep the logic simpler
+
+**Follow up:**
+Lets make the front end a bit more interesting by also including appropriate icons in each card. Also make their border blue to add some color. Finally center the search bar component
