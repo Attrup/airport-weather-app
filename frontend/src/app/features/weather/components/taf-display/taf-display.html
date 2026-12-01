@@ -1,0 +1,32 @@
+<h2 class="heading">Forecast for {{ icao() }}</h2>
+<p class="details">
+  Issued {{ taf().issuedAt | date: 'd MMM y, HH:mm' : 'UTC' | na: ' UTC' }} · Valid
+  {{ taf().validFrom | date: 'd MMM, HH:mm' : 'UTC' | na }} –
+  {{ taf().validTo | date: 'd MMM, HH:mm' : 'UTC' | na: ' UTC' }}
+</p>
+@if (station(); as station) {
+  <p class="station">This forecast is for the nearby station {{ station }}.</p>
+}
+
+@if (timeline().length === 0) {
+  <p class="note">The forecast has no groups.</p>
+} @else {
+  <ol class="timeline">
+    @for (entry of timeline(); track $index) {
+      <li class="entry">
+        @if (entry.period; as period) {
+          <app-taf-group-card [group]="period" />
+        }
+        @if (entry.variations.length > 0) {
+          <div class="variations">
+            @for (variation of entry.variations; track $index) {
+              <app-taf-group-card [group]="variation" />
+            }
+          </div>
+        }
+      </li>
+    }
+  </ol>
+}
+
+<app-raw-text-card class="raw" title="Raw TAF" [text]="taf().rawTaf" />

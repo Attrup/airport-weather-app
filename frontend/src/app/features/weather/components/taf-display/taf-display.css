@@ -1,0 +1,49 @@
+.heading {
+  margin: 0 0 4px;
+  font: var(--mat-sys-headline-small);
+}
+
+.details {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.station {
+  margin: -8px 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.note {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.timeline {
+  --mat-card-outlined-outline-color: var(--mat-sys-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.variations {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-left: 16px;
+  padding-left: 16px;
+  border-left: 2px dashed var(--mat-sys-outline-variant);
+}
+
+.raw {
+  --mat-card-outlined-outline-color: var(--mat-sys-primary);
+  display: block;
+}

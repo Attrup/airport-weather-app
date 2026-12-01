@@ -7,11 +7,24 @@
     } @else if (errorType(); as type) {
       <app-weather-error-state [type]="type" [icao]="query()?.icao ?? ''" />
     } @else if (weather.value(); as report) {
-      @if (report.metar; as metar) {
-        <app-metar-display [icao]="report.icao" [metar]="metar" />
-      } @else {
-        <p class="note">No current observation available.</p>
-      }
+      <div class="sections">
+        <section class="section">
+          @if (report.metar; as metar) {
+            <app-metar-display [icao]="report.icao" [metar]="metar" />
+          } @else {
+            <h2 class="heading">Current Weather at {{ report.icao }}</h2>
+            <p class="note">No current observation available.</p>
+          }
+        </section>
+        <section class="section">
+          @if (report.taf; as taf) {
+            <app-taf-display [icao]="report.icao" [taf]="taf" />
+          } @else {
+            <h2 class="heading">Forecast for {{ report.icao }}</h2>
+            <p class="note">No forecast available.</p>
+          }
+        </section>
+      </div>
     } @else {
       <app-weather-empty-state />
     }

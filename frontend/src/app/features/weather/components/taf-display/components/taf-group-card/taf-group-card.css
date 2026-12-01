@@ -1,19 +1,5 @@
 .variation {
-  --mat-card-outlined-outline-color: var(--mat-sys-outline);
   border-style: dashed;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 8px;
-}
-
-.heading {
-  display: flex;
-  flex-direction: column;
 }
 
 .label {
@@ -21,7 +7,15 @@
 }
 
 .range {
+  font-weight: 400;
   color: var(--mat-sys-on-surface-variant);
+}
+
+.header {
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
 }
 
 .flight-rules {

@@ -5,6 +5,7 @@ import { WeatherError, WeatherErrorType } from '../../../core/models/weather-err
 import { WeatherService } from '../../../core/services/weather.service';
 import { AirportSearch } from '../components/airport-search/airport-search';
 import { MetarDisplay } from '../components/metar-display/metar-display';
+import { TafDisplay } from '../components/taf-display/taf-display';
 import { WeatherEmptyState } from '../components/weather-empty-state/weather-empty-state';
 import { WeatherErrorState } from '../components/weather-error-state/weather-error-state';
 
@@ -16,6 +17,7 @@ import { WeatherErrorState } from '../components/weather-error-state/weather-err
     WeatherEmptyState,
     WeatherErrorState,
     MetarDisplay,
+    TafDisplay,
   ],
   templateUrl: './weather-page.html',
   styleUrl: './weather-page.css',

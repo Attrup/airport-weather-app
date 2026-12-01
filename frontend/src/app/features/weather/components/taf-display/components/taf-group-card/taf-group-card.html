@@ -1,9 +1,7 @@
 <mat-card appearance="outlined" [class.variation]="isVariation()">
   <mat-card-header class="header">
-    <div class="heading">
-      <span class="label">{{ label() }}</span>
-      <span class="range">{{ range() | na }}</span>
-    </div>
+    <mat-card-title class="label">{{ label() }}</mat-card-title>
+    <mat-card-subtitle class="range">{{ range() | na }}</mat-card-subtitle>
     @if (flightRules(); as rules) {
       <span class="flight-rules" [class]="rules.cssClass">{{ rules.label }}</span>
     }

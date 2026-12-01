@@ -18,6 +18,20 @@ describe('WeatherPage', () => {
     periods: [],
     variations: [],
   };
+  const withMetar: AirportWeather = {
+    icao: 'EKCH',
+    metar: {
+      observedAt: null,
+      rawMetar: null,
+      temperature: { celsius: 4 },
+      pressure: null,
+      visibility: null,
+      wind: null,
+      windComponents: null,
+      cloudLayers: null,
+    },
+    taf: null,
+  };
 
   const getAirportWeather = vi.fn();
   let fixture: ComponentFixture<WeatherPage>;
@@ -43,20 +57,7 @@ describe('WeatherPage', () => {
   });
 
   it('shows the weather returned for the searched airport', async () => {
-    const weather: AirportWeather = {
-      icao: 'EKCH',
-      metar: {
-        observedAt: null,
-        rawMetar: null,
-        temperature: { celsius: 4 },
-        pressure: null,
-        visibility: null,
-        wind: null,
-        windComponents: null,
-        cloudLayers: null,
-      },
-      taf: null,
-    };
+    const weather = withMetar;
     getAirportWeather.mockReturnValue(of(weather));
 
     const text = await search('EKCH');
@@ -66,10 +67,30 @@ describe('WeatherPage', () => {
     expect(text).toContain('4 °C');
   });
 
-  it('says so when there is no current observation', async () => {
+  it('shows the forecast below the current weather', async () => {
+    getAirportWeather.mockReturnValue(of({ ...withMetar, taf: emptyTaf }));
+
+    const text = await search('EKCH');
+
+    expect(text.indexOf('Current Weather at EKCH')).toBeGreaterThan(-1);
+    expect(text.indexOf('Forecast for EKCH')).toBeGreaterThan(
+      text.indexOf('Current Weather at EKCH'),
+    );
+  });
+
+  it('says so when there is no current observation, and still shows the forecast', async () => {
     getAirportWeather.mockReturnValue(of({ ...noData, taf: emptyTaf }));
 
-    expect(await search('EKKL')).toContain('No current observation available.');
+    const text = await search('EKKL');
+
+    expect(text).toContain('No current observation available.');
+    expect(text).toContain('Forecast for EKKL');
+  });
+
+  it('says so when there is no forecast', async () => {
+    getAirportWeather.mockReturnValue(of(withMetar));
+
+    expect(await search('EKCH')).toContain('No forecast available.');
   });
 
   it('shows progress and prevents another search while loading', () => {
