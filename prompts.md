@@ -123,3 +123,25 @@ As they rely on nullable values they should follow the established logic of null
 
 Sketch out an implementation plan for this including unit tests in both front and backend
 
+---
+## Task 04
+
+Currently we have been focussing purely on the METAR part of the response. It does however also include the forecasts (TAF i believe it is called?) of the airport. This is located under "report" -> "forecast" in the response. 
+
+From what I can tell it seems to contain some metadata as well as a list of "conditions". Please revisit the example API calls made earlier and check whether this holds, or if there is something else we should be aware of / take in to account. I recall the CloudLayers and CloudLayersV2 field differing, so pay special attention to that. 
+Start by exploring that saved responses.
+
+**Follow up:**
+Since there are multiple conditions, is there a logical ordering or grouping to these?
+
+**Implementation: (After having discussed a new domain model)**
+
+Okay, lets turn to the implementation. This should follow the general structure we already have in place, but with some additions. The WeatherApiClient should now return an AirportReport domain model consisting of a Metar and Taf model internally. In turn a Taf domain model should be created as we discussed using the sub-model TafGroup to represent the Periods and Variations lists we agreed on.
+
+The service Maintains its current functionality, but now also have to map Taf data into the AirportWeatherResponse, which should be broken down into Metar and Taf responses internally as well.
+
+Currently we return 204 when no MEtar is in the report, we should stop doing that and the Metar should simply be omitted from the Response model as the forecast should still be retrievable standalone.
+
+Front-end wise it should of course be extended with models to handle the change and the new data being provided by the backend. The Weather page should have a new section added below the current weather section showcasing the forecast as a timeline to give the most accurate representation as we discussed. Create a new component similar to Weather-Display for this, also consider renaming the weather-Display component to indicate that it is actually metar. If any of the sub-components in the weather-display can be re-used to display the Taf data they should be promoted and shared to reduce duplication.
+
+Please set up a plan for this we can discuss and refine further if needed
