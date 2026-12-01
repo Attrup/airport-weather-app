@@ -1,0 +1,23 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>Pressure</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <dl class="rows">
+      <dt>
+        Hectopascals
+        @if (pressure()?.reportedInHectopascals === true) {
+          <span class="reported">Reported</span>
+        }
+      </dt>
+      <dd>{{ pressure()?.hectopascals | number: '1.0-1' | na: ' hPa' }}</dd>
+      <dt>
+        Inches of mercury
+        @if (pressure()?.reportedInHectopascals === false) {
+          <span class="reported">Reported</span>
+        }
+      </dt>
+      <dd>{{ pressure()?.inchesOfMercury | number: '1.2-2' | na: ' inHg' }}</dd>
+    </dl>
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,11 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>Temperature</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <dl class="rows">
+      <dt>Air temperature</dt>
+      <dd>{{ temperature()?.celsius | number: '1.0-1' | na: ' °C' }}</dd>
+    </dl>
+  </mat-card-content>
+</mat-card>

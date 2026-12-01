@@ -1,0 +1,7 @@
+<h2 class="heading">{{ weather().icao }}</h2>
+<div class="cards">
+  <app-temperature-card [temperature]="weather().temperature" />
+  <app-pressure-card [pressure]="weather().pressure" />
+  <app-visibility-card [visibility]="weather().visibility" />
+  <app-wind-card [wind]="weather().wind" />
+</div>
