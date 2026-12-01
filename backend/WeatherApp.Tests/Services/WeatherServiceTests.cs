@@ -69,6 +69,18 @@ public class WeatherServiceTests
         Assert.Equal(expected, result.CloudLayers!.Single().Coverage);
     }
 
+    [Theory]
+    [InlineData("cavok")]
+    [InlineData("clr")]
+    public async Task GetAirportWeatherAsync_NoCloudCoverage_HasNoAltitude(string coverage)
+    {
+        Returns(new ConditionsDto(null, null, null, null, null, null, [new CloudLayerDto(coverage, 0.0, false)]));
+
+        var result = await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
+
+        Assert.Null(result.CloudLayers!.Single().AltitudeFeet);
+    }
+
     private void Returns(ConditionsDto conditions) =>
         _client.FetchAirportWeatherAsync(_icao, Arg.Any<CancellationToken>()).Returns(conditions);
 }

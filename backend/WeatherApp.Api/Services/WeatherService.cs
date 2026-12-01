@@ -34,8 +34,22 @@ public class WeatherService(IWeatherApiClient weatherApiClient) : IWeatherServic
     private static Wind? MapWind(WindDto? wind) =>
         wind is null ? null : new Wind(wind.SpeedKts, wind.Direction);
 
-    private static CloudLayer MapCloudLayer(CloudLayerDto layer) =>
-        new(MapCoverage(layer.Coverage), layer.AltitudeFt, layer.Ceiling);
+    private static CloudLayer MapCloudLayer(CloudLayerDto layer)
+    {
+        var coverage = MapCoverage(layer.Coverage);
+
+        // The API reports an altitude of 0 for coverage that describes the absence of cloud.
+        var altitude = HasAltitude(coverage) ? layer.AltitudeFt : null;
+
+        return new CloudLayer(coverage, altitude, layer.Ceiling);
+    }
+
+    private static bool HasAltitude(CloudCoverage? coverage) => coverage is not
+        (CloudCoverage.SkyClear
+        or CloudCoverage.Clear
+        or CloudCoverage.NoSignificantClouds
+        or CloudCoverage.NoCloudDetected
+        or CloudCoverage.Cavok);
 
     private static CloudCoverage? MapCoverage(string? coverage) => coverage?.ToLowerInvariant() switch
     {
