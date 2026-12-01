@@ -44,6 +44,7 @@ public class WeatherServiceTests
         Assert.Equal(new Pressure(1028.0, 30.36, true), result.Pressure);
         Assert.Equal(new Visibility(6000.0, 3.73), result.Visibility);
         Assert.Equal(new Wind(9.0, 190), result.Wind);
+        Assert.Equal(220, result.WindComponents!.RunwayHeadingDegrees);
         Assert.Equal(layers, result.CloudLayers);
     }
 
@@ -61,7 +62,21 @@ public class WeatherServiceTests
         Assert.Null(result.Pressure);
         Assert.Null(result.Visibility);
         Assert.Null(result.Wind);
+        Assert.Null(result.WindComponents);
         Assert.Null(result.CloudLayers);
+    }
+
+    [Fact]
+    public async Task GetAirportWeatherAsync_Wind_ReturnsComponentsForTheFixedRunwayHeading()
+    {
+        Returns(new Metar(null, null, null, null, null, null, null, null, 10.0, 250, null));
+
+        var result = await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
+
+        var components = result.WindComponents!;
+        Assert.Equal(220, components.RunwayHeadingDegrees);
+        Assert.Equal(8.66, components.HeadwindKnots!.Value, precision: 2);
+        Assert.Equal(5.0, components.CrosswindKnots!.Value, precision: 2);
     }
 
     private void Returns(Metar metar) =>

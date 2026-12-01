@@ -10,4 +10,5 @@ public sealed record AirportWeatherResponse(
     Pressure? Pressure,
     Visibility? Visibility,
     Wind? Wind,
+    WindComponents? WindComponents,
     IReadOnlyList<CloudLayer>? CloudLayers);

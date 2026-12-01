@@ -6,6 +6,10 @@ namespace WeatherApp.Api.Services;
 
 public class WeatherService(IWeatherApiClient weatherApiClient) : IWeatherService
 {
+    // The weather API has no runway data, so every query uses this fixed runway heading until
+    // real runway data is available. Like the METAR wind direction, it is treated as degrees true.
+    private const int RunwayHeadingDegrees = 220;
+
     public async Task<AirportWeatherResponse> GetAirportWeatherAsync(Icao icao, CancellationToken cancellationToken)
     {
         var metar = await weatherApiClient.FetchAirportWeatherAsync(icao, cancellationToken);
@@ -18,6 +22,7 @@ public class WeatherService(IWeatherApiClient weatherApiClient) : IWeatherServic
             MapPressure(metar),
             MapVisibility(metar),
             MapWind(metar),
+            MapWindComponents(metar),
             metar.CloudLayers);
     }
 
@@ -39,4 +44,14 @@ public class WeatherService(IWeatherApiClient weatherApiClient) : IWeatherServic
         metar is { WindSpeedKnots: null, WindDirectionDegrees: null }
             ? null
             : new Wind(metar.WindSpeedKnots, metar.WindDirectionDegrees);
+
+    private static WindComponents? MapWindComponents(Metar metar)
+    {
+        var headwind = metar.HeadwindKnots(RunwayHeadingDegrees);
+        var crosswind = metar.CrosswindKnots(RunwayHeadingDegrees);
+
+        return headwind is null && crosswind is null
+            ? null
+            : new WindComponents(RunwayHeadingDegrees, headwind, crosswind);
+    }
 }
