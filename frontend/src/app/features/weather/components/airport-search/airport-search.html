@@ -1,0 +1,23 @@
+<form class="search" [formGroup]="form" (ngSubmit)="submit()">
+  <mat-form-field class="field" appearance="outline">
+    <mat-label>ICAO code</mat-label>
+    <input
+      matInput
+      class="icao-input"
+      formControlName="icao"
+      placeholder="e.g. EKCH"
+      autocomplete="off"
+      autocapitalize="characters"
+      spellcheck="false"
+    />
+    @if (icao.hasError('required')) {
+      <mat-error>An ICAO code is required.</mat-error>
+    } @else if (icao.hasError('pattern')) {
+      <mat-error>Enter a four-letter ICAO code using letters A–Z only.</mat-error>
+    }
+  </mat-form-field>
+  <button class="submit" mat-flat-button type="submit" [disabled]="icao.invalid">
+    <mat-icon>search</mat-icon>
+    Search
+  </button>
+</form>

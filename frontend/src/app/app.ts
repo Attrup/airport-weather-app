@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { WeatherPage } from './features/weather/weather-page/weather-page';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [WeatherPage],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
