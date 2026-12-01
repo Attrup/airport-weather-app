@@ -1,3 +1,4 @@
 namespace WeatherApp.Api.Models.Responses;
 
-public sealed record AirportWeatherResponse(string Icao, MetarResponse? Metar);
+/// <summary>The current observation and the forecast for an airport. Either can be missing.</summary>
+public sealed record AirportWeatherResponse(string Icao, MetarResponse? Metar, TafResponse? Taf);

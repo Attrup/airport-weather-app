@@ -15,7 +15,6 @@ public class WeatherExceptionHandlerTests
     {
         { new InvalidIcaoException("bad"), StatusCodes.Status400BadRequest },
         { new AirportNotFoundException(new Icao("XXXX")), StatusCodes.Status404NotFound },
-        { new WeatherNotAvailableException(new Icao("EKKL")), StatusCodes.Status204NoContent },
         { new WeatherServiceUnavailableException("down"), StatusCodes.Status503ServiceUnavailable }
     };
 

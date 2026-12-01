@@ -1,5 +1,4 @@
 using WeatherApp.Api.Clients;
-using WeatherApp.Api.Exceptions;
 using WeatherApp.Api.Models.Domain;
 using WeatherApp.Api.Models.Responses;
 
@@ -14,9 +13,11 @@ public class WeatherService(IWeatherApiClient weatherApiClient) : IWeatherServic
     public async Task<AirportWeatherResponse> GetAirportWeatherAsync(Icao icao, CancellationToken cancellationToken)
     {
         var report = await weatherApiClient.FetchAirportReportAsync(icao, cancellationToken);
-        var metar = report.Metar ?? throw new WeatherNotAvailableException(icao);
 
-        return new AirportWeatherResponse(icao.Value, MapMetar(metar));
+        return new AirportWeatherResponse(
+            icao.Value,
+            report.Metar is null ? null : MapMetar(report.Metar),
+            report.Taf is null ? null : MapTaf(report.Taf));
     }
 
     private static MetarResponse MapMetar(Metar metar) => new(
@@ -39,14 +40,10 @@ public class WeatherService(IWeatherApiClient weatherApiClient) : IWeatherServic
                 metar.PressureHectopascals, metar.PressureInchesOfMercury, metar.PressureReportedInHectopascals);
 
     private static Visibility? MapVisibility(Metar metar) =>
-        metar is { VisibilityMeters: null, VisibilityStatuteMiles: null }
-            ? null
-            : new Visibility(metar.VisibilityMeters, metar.VisibilityStatuteMiles);
+        MapVisibility(metar.VisibilityMeters, metar.VisibilityStatuteMiles);
 
     private static Wind? MapWind(Metar metar) =>
-        metar is { WindSpeedKnots: null, WindDirectionDegrees: null }
-            ? null
-            : new Wind(metar.WindSpeedKnots, metar.WindDirectionDegrees);
+        MapWind(metar.WindSpeedKnots, metar.WindDirectionDegrees, metar.WindGustKnots);
 
     private static WindComponents? MapWindComponents(Metar metar)
     {
@@ -57,4 +54,33 @@ public class WeatherService(IWeatherApiClient weatherApiClient) : IWeatherServic
             ? null
             : new WindComponents(RunwayHeadingDegrees, headwind, crosswind);
     }
+
+    private static TafResponse MapTaf(Taf taf) => new(
+        taf.Station,
+        taf.IssuedAt,
+        taf.ValidFrom,
+        taf.ValidTo,
+        taf.RawText,
+        taf.Periods.Select(MapTafGroup).ToList(),
+        taf.Variations.Select(MapTafGroup).ToList());
+
+    private static TafGroupResponse MapTafGroup(TafGroup group) => new(
+        group.Kind,
+        group.ProbabilityPercent,
+        group.ValidFrom,
+        group.ValidTo,
+        group.FlightRules,
+        MapWind(group.WindSpeedKnots, group.WindDirectionDegrees, group.WindGustKnots),
+        MapVisibility(group.VisibilityMeters, group.VisibilityStatuteMiles),
+        group.CloudLayers,
+        group.Weather,
+        group.RawText);
+
+    private static Visibility? MapVisibility(double? meters, double? statuteMiles) =>
+        meters is null && statuteMiles is null ? null : new Visibility(meters, statuteMiles);
+
+    private static Wind? MapWind(double? speedKnots, int? directionDegrees, double? gustKnots) =>
+        speedKnots is null && directionDegrees is null && gustKnots is null
+            ? null
+            : new Wind(speedKnots, directionDegrees, gustKnots);
 }

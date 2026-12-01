@@ -9,13 +9,6 @@ public class WeatherExceptionHandler(ILogger<WeatherExceptionHandler> logger) : 
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        // No weather to return is not an error for the caller: the request was valid.
-        if (exception is WeatherNotAvailableException)
-        {
-            httpContext.Response.StatusCode = StatusCodes.Status204NoContent;
-            return true;
-        }
-
         var problem = exception switch
         {
             InvalidIcaoException => CreateProblem(

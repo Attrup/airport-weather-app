@@ -11,7 +11,6 @@ public class WeatherController(IWeatherService weatherService) : ControllerBase
 {
     [HttpGet("airport/{icao}")]
     [ProducesResponseType<AirportWeatherResponse>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable)]

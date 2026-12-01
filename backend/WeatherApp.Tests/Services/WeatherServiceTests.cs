@@ -1,5 +1,4 @@
 using NSubstitute;
-using WeatherApp.Api.Exceptions;
 using WeatherApp.Api.Clients;
 using WeatherApp.Api.Models.Domain;
 using WeatherApp.Api.Models.Responses;
@@ -45,7 +44,7 @@ public class WeatherServiceTests
         Assert.Equal(new Temperature(4.0), result.Metar!.Temperature);
         Assert.Equal(new Pressure(1028.0, 30.36, true), result.Metar!.Pressure);
         Assert.Equal(new Visibility(6000.0, 3.73), result.Metar!.Visibility);
-        Assert.Equal(new Wind(9.0, 190), result.Metar!.Wind);
+        Assert.Equal(new Wind(9.0, 190, 15.0), result.Metar!.Wind);
         Assert.Equal(220, result.Metar!.WindComponents!.RunwayHeadingDegrees);
         Assert.Equal(layers, result.Metar!.CloudLayers);
     }
@@ -82,15 +81,83 @@ public class WeatherServiceTests
     }
 
     [Fact]
-    public async Task GetAirportWeatherAsync_NoMetar_ThrowsWeatherNotAvailable()
+    public async Task GetAirportWeatherAsync_Forecast_MapsPeriodsAndVariations()
     {
-        _client.FetchAirportReportAsync(_icao, Arg.Any<CancellationToken>())
-            .Returns(new AirportReport(null, null));
+        var issuedAt = new DateTimeOffset(2026, 11, 30, 17, 27, 0, TimeSpan.Zero);
+        var from = new DateTimeOffset(2026, 11, 30, 18, 0, 0, TimeSpan.Zero);
+        var to = new DateTimeOffset(2026, 12, 1, 18, 0, 0, TimeSpan.Zero);
+        CloudLayer[] layers = [new(CloudCoverage.Broken, 700.0, true)];
+        var period = new TafGroup(
+            TafGroupKind.Base, null, from, to, FlightRules.Ifr,
+            WindSpeedKnots: 10.0, WindDirectionDegrees: 200, WindGustKnots: 20.0,
+            VisibilityMeters: 9000.0, VisibilityStatuteMiles: 5.59,
+            CloudLayers: layers, Weather: ["mist"], RawText: "301727Z 3018/0118 20010G20KT 9000 BR BKN007");
+        var variation = StatingNothing(TafGroupKind.Probable, probability: 40);
+        ReturnsReport(new AirportReport(null, new Taf("EKCH", issuedAt, from, to, "TAF EKCH ...", [period], [variation])));
 
-        await Assert.ThrowsAsync<WeatherNotAvailableException>(
-            () => _service.GetAirportWeatherAsync(_icao, CancellationToken.None));
+        var taf = (await _service.GetAirportWeatherAsync(_icao, CancellationToken.None)).Taf!;
+
+        Assert.Equal("EKCH", taf.Station);
+        Assert.Equal(issuedAt, taf.IssuedAt);
+        Assert.Equal(from, taf.ValidFrom);
+        Assert.Equal(to, taf.ValidTo);
+        Assert.Equal("TAF EKCH ...", taf.RawTaf);
+
+        var mapped = Assert.Single(taf.Periods);
+        Assert.Equal(TafGroupKind.Base, mapped.Kind);
+        Assert.Equal(FlightRules.Ifr, mapped.FlightRules);
+        Assert.Equal(new Wind(10.0, 200, 20.0), mapped.Wind);
+        Assert.Equal(new Visibility(9000.0, 5.59), mapped.Visibility);
+        Assert.Equal(layers, mapped.CloudLayers);
+        Assert.Equal(["mist"], mapped.Weather);
+        Assert.Equal("301727Z 3018/0118 20010G20KT 9000 BR BKN007", mapped.RawText);
+
+        var mappedVariation = Assert.Single(taf.Variations);
+        Assert.Equal(TafGroupKind.Probable, mappedVariation.Kind);
+        Assert.Equal(40, mappedVariation.ProbabilityPercent);
     }
 
-    private void Returns(Metar metar) =>
-        _client.FetchAirportReportAsync(_icao, Arg.Any<CancellationToken>()).Returns(new AirportReport(metar, null));
+    [Fact]
+    public async Task GetAirportWeatherAsync_ForecastGroupStatingNothing_HasNullValues()
+    {
+        ReturnsReport(new AirportReport(null, new Taf(null, null, null, null, null, [StatingNothing(TafGroupKind.Becoming)], [])));
+
+        var group = (await _service.GetAirportWeatherAsync(_icao, CancellationToken.None)).Taf!.Periods.Single();
+
+        Assert.Null(group.FlightRules);
+        Assert.Null(group.Wind);
+        Assert.Null(group.Visibility);
+        Assert.Null(group.CloudLayers);
+    }
+
+    [Fact]
+    public async Task GetAirportWeatherAsync_NoMetar_OmitsTheMetarAndKeepsTheForecast()
+    {
+        ReturnsReport(new AirportReport(null, new Taf("EKAH", null, null, null, null, [], [])));
+
+        var result = await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
+
+        Assert.Null(result.Metar);
+        Assert.Equal("EKAH", result.Taf!.Station);
+    }
+
+    [Fact]
+    public async Task GetAirportWeatherAsync_NoMetarAndNoForecast_ReturnsAnEmptyResponse()
+    {
+        ReturnsReport(new AirportReport(null, null));
+
+        var result = await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
+
+        Assert.Equal("EKCH", result.Icao);
+        Assert.Null(result.Metar);
+        Assert.Null(result.Taf);
+    }
+
+    private static TafGroup StatingNothing(TafGroupKind kind, int? probability = null) =>
+        new(kind, probability, null, null, null, null, null, null, null, null, null, null, null);
+
+    private void ReturnsReport(AirportReport report) =>
+        _client.FetchAirportReportAsync(_icao, Arg.Any<CancellationToken>()).Returns(report);
+
+    private void Returns(Metar metar) => ReturnsReport(new AirportReport(metar, null));
 }

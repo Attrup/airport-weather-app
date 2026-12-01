@@ -21,7 +21,7 @@ public class WeatherControllerTests
     [Fact]
     public async Task Airport_ValidIcao_ReturnsOkWithServiceResponse()
     {
-        var expected = new AirportWeatherResponse("EKCH", null);
+        var expected = new AirportWeatherResponse("EKCH", null, null);
         _weatherService
             .GetAirportWeatherAsync(new Icao("EKCH"), Arg.Any<CancellationToken>())
             .Returns(expected);
