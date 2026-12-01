@@ -1,3 +1,4 @@
+using System.Globalization;
 using WeatherApp.Api.Clients;
 using WeatherApp.Api.Clients.Dtos;
 using WeatherApp.Api.Models.Domain;
@@ -13,12 +14,19 @@ public class WeatherService(IWeatherApiClient weatherApiClient) : IWeatherServic
 
         return new AirportWeatherResponse(
             icao.Value,
+            ParseObservedAt(conditions.DateIssued),
+            conditions.Text,
             MapTemperature(conditions),
             MapPressure(conditions),
             MapVisibility(conditions.Visibility),
             MapWind(conditions.Wind),
             conditions.CloudLayersV2?.Select(MapCloudLayer).ToList());
     }
+
+    private static DateTimeOffset? ParseObservedAt(string? dateIssued) =>
+        DateTimeOffset.TryParse(dateIssued, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var observedAt)
+            ? observedAt
+            : null;
 
     private static Temperature? MapTemperature(ConditionsDto conditions) =>
         conditions.TempC is null ? null : new Temperature(conditions.TempC);

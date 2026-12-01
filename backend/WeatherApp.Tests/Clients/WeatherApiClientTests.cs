@@ -13,6 +13,8 @@ public class WeatherApiClientTests
         {
           "report": {
             "conditions": {
+              "text": "METAR EKCH 301751Z 19009KT",
+              "dateIssued": "2026-11-30T17:51:00+0000",
               "tempC": 4.0,
               "pressureHg": 30.36,
               "pressureHpa": 1028.0,
@@ -41,6 +43,8 @@ public class WeatherApiClientTests
         var result = await client.FetchAirportWeatherAsync(new Icao("ekch"), CancellationToken.None);
 
         Assert.Equal("/weather/report/EKCH", request!.RequestUri!.AbsolutePath);
+        Assert.Equal("METAR EKCH 301751Z 19009KT", result.Text);
+        Assert.Equal("2026-11-30T17:51:00+0000", result.DateIssued);
         Assert.Equal(4.0, result.TempC);
         Assert.Equal(1028.0, result.PressureHpa);
         Assert.Equal(30.36, result.PressureHg);

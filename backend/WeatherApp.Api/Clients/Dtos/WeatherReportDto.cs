@@ -5,6 +5,8 @@ public sealed record WeatherReportDto(ReportDto? Report);
 public sealed record ReportDto(ConditionsDto? Conditions);
 
 public sealed record ConditionsDto(
+    string? Text,
+    string? DateIssued,
     double? TempC,
     double? PressureHpa,
     double? PressureHg,
