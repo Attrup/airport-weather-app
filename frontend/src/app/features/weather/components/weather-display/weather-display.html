@@ -1,8 +1,12 @@
 <h2 class="heading">Current Weather at {{ weather().icao }}</h2>
+<p class="observed">
+  Observed {{ weather().observedAt | date: 'd MMM y, HH:mm' : 'UTC' | na: ' UTC' }}
+</p>
 <div class="cards">
   <app-temperature-card [temperature]="weather().temperature" />
   <app-pressure-card [pressure]="weather().pressure" />
   <app-visibility-card [visibility]="weather().visibility" />
   <app-wind-card [wind]="weather().wind" />
   <app-cloud-layers-card class="wide" [layers]="weather().cloudLayers" />
+  <app-raw-metar-card class="wide" [rawMetar]="weather().rawMetar" />
 </div>

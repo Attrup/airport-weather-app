@@ -34,6 +34,8 @@ describe('WeatherPage', () => {
   it('shows the weather returned for the searched airport', async () => {
     const weather: AirportWeather = {
       icao: 'EKCH',
+      observedAt: null,
+      rawMetar: null,
       temperature: { celsius: 4 },
       pressure: null,
       visibility: null,

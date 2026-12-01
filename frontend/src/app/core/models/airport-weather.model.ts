@@ -39,6 +39,8 @@ export interface CloudLayer {
 
 export interface AirportWeather {
   icao: string;
+  observedAt: string | null;
+  rawMetar: string | null;
   temperature: Temperature | null;
   pressure: Pressure | null;
   visibility: Visibility | null;

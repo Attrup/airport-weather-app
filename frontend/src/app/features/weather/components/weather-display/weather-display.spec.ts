@@ -12,6 +12,8 @@ describe('WeatherDisplay', () => {
 
   const empty: AirportWeather = {
     icao: 'EKCH',
+    observedAt: null,
+    rawMetar: null,
     temperature: null,
     pressure: null,
     visibility: null,
@@ -22,6 +24,8 @@ describe('WeatherDisplay', () => {
   it('shows every group of the weather', async () => {
     const element = await render({
       icao: 'EKCH',
+      observedAt: '2026-11-30T17:51:00+00:00',
+      rawMetar: 'METAR EKCH 301751Z 19009KT 6000 BKN004 04/04 Q1028',
       temperature: { celsius: 4 },
       pressure: { hectopascals: 1028, inchesOfMercury: 30.36, reportedInHectopascals: true },
       visibility: { meters: 6000, statuteMiles: 3.73 },
@@ -32,6 +36,8 @@ describe('WeatherDisplay', () => {
 
     for (const expected of [
       'Current Weather at EKCH',
+      'Observed 30 Nov 2026, 17:51 UTC',
+      'METAR EKCH 301751Z 19009KT 6000 BKN004 04/04 Q1028',
       '4 °C',
       '1,028 hPa',
       '30.36 inHg',
@@ -56,8 +62,8 @@ describe('WeatherDisplay', () => {
       wind: { speedKnots: null, directionDegrees: null },
     });
 
-    // 1 temperature, 2 pressure, 2 visibility, 2 wind values, and the missing cloud layers
-    expect((element.textContent ?? '').match(/N\/A/g)).toHaveLength(8);
+    // observation time, 1 temperature, 2 pressure, 2 visibility, 2 wind values, the missing cloud layers and the missing raw METAR
+    expect((element.textContent ?? '').match(/N\/A/g)).toHaveLength(10);
   });
 
   it('lists every cloud layer, however many there are', async () => {

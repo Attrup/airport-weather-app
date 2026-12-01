@@ -1,0 +1,16 @@
+.icon {
+  flex: none;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border-radius: 0;
+  font-size: 24px;
+  color: var(--mat-sys-primary);
+}
+
+.metar {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+}

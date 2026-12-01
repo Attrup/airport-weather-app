@@ -1,6 +1,11 @@
 .heading {
-  margin: 0 0 16px;
+  margin: 0 0 4px;
   font: var(--mat-sys-headline-small);
+}
+
+.observed {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .cards {
