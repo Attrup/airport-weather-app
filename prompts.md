@@ -160,3 +160,12 @@ The cache should store AirportWeatherResponse models as the value and Icao model
 We need to make the cache available / shared for all users, so I'm thinking we create a singleton cache service that can be injected into each instance of the WeatherService to ensure the cache data outlives each request. Also this endpoint might see high traffic (e.g. concurrent users) so the cache implementation should support that.
 
 Please create a plan for implementing this, start by focussing on creating a TTL-LFU cache and then on utilising it
+
+---
+## Task 06
+
+Next we'll tackle some UX improvements. Currently a user can only get both METAR and TAF shown for an airport. To give users more options, a tab group should be added below the search bar, with the default tab being the current METAR + TAF being shown. Two more tabs should be added one showing just METAR and one showing just TAF.
+
+All tabs should originate from the current weather-page such that they share one retrieved AirportWeatherResponse model, and thus don't have to re-fetch every time a tab is changed. The separate tab pages should account for that a response might only contain METAR or TAF. Do this by disabling a tab and provide a suitable tooltip when the response does not contain its model.
+
+Please sketch out a plan for implementing this behaviour
