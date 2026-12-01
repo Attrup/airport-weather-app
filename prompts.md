@@ -145,3 +145,18 @@ Currently we return 204 when no MEtar is in the report, we should stop doing tha
 Front-end wise it should of course be extended with models to handle the change and the new data being provided by the backend. The Weather page should have a new section added below the current weather section showcasing the forecast as a timeline to give the most accurate representation as we discussed. Create a new component similar to Weather-Display for this, also consider renaming the weather-Display component to indicate that it is actually metar. If any of the sub-components in the weather-display can be re-used to display the Taf data they should be promoted and shared to reduce duplication.
 
 Please set up a plan for this we can discuss and refine further if needed
+
+---
+## Task 05
+
+Please implement a 2 second delay in the WeatherApiClient to simulate a slow API response. Create a plan for solving it in a way that ensures the unit tests are not affected by this simulation delay
+
+**Implementation**
+
+Now with the slow API response implemented we need to remove it to the extend that it is possible for users of the service. To achieve this I'm thinking we implement a TTL-LFU cache with an appropriate TTL of say 30 minutes as that seems to be a reasonable interval between which METAR's are published. 
+
+The cache should store AirportWeatherResponse models as the value and Icao models as the key. It should b be handled by the WeatherService to minimise the amount of processing that is carried out on each request.
+
+We need to make the cache available / shared for all users, so I'm thinking we create a singleton cache service that can be injected into each instance of the WeatherService to ensure the cache data outlives each request. Also this endpoint might see high traffic (e.g. concurrent users) so the cache implementation should support that.
+
+Please create a plan for implementing this, start by focussing on creating a TTL-LFU cache and then on utilising it
