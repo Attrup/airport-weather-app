@@ -1,0 +1,16 @@
+<h3 class="title">
+  {{ label() }}
+  <span class="range">{{ range() }}</span>
+</h3>
+<p class="wind">Forecast wind {{ wind() }}</p>
+@if (line().components) {
+  <p class="components">{{ headwind() }} · {{ crosswind() }}</p>
+} @else {
+  <p class="muted">The components cannot be worked out for a variable wind.</p>
+}
+@for (warning of warnings(); track warning) {
+  <p class="warning">
+    <mat-icon class="warning-icon">warning</mat-icon>
+    {{ warning }}
+  </p>
+}

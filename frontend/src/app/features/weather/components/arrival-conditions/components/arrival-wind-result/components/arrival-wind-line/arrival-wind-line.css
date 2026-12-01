@@ -1,0 +1,38 @@
+.title {
+  margin: 0 0 4px;
+  font: var(--mat-sys-title-small);
+}
+
+.range {
+  margin-left: 4px;
+  font-weight: 400;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.wind {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.components {
+  margin: 4px 0 0;
+  font-weight: 500;
+}
+
+.muted {
+  margin: 4px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-weight: 500;
+  color: var(--mat-sys-error);
+}
+
+.warning-icon {
+  flex: none;
+}

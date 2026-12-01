@@ -1,0 +1,21 @@
+<form class="form" [formGroup]="form" (ngSubmit)="submit()">
+  <mat-form-field class="field" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Arrival time (UTC)</mat-label>
+    <input matInput type="time" formControlName="time" />
+    @if (time.hasError('required')) {
+      <mat-error>Enter an arrival time.</mat-error>
+    } @else if (time.getError('arrival') === 'invalid-time') {
+      <mat-error>Enter the time as hours and minutes, for example 14:30.</mat-error>
+    } @else if (time.hasError('arrival')) {
+      <mat-error>Enter a time within the forecast: {{ validity() }}</mat-error>
+    }
+  </mat-form-field>
+  <button
+    mat-icon-button
+    class="submit"
+    type="submit"
+    aria-label="Calculate the wind at the arrival time"
+  >
+    <mat-icon>check</mat-icon>
+  </button>
+</form>

@@ -1,0 +1,14 @@
+.form {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.field {
+  flex: 1;
+}
+
+.submit {
+  margin-top: 4px;
+  color: var(--mat-sys-primary);
+}

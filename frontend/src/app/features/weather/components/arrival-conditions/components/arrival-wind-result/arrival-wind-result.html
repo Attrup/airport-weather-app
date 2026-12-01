@@ -1,0 +1,10 @@
+<p class="summary">
+  Arrival {{ arrival().arrivalTime | date: 'd MMM, HH:mm' : 'UTC' }} UTC · Runway heading
+  {{ runwayHeadingDegrees() }}°
+</p>
+
+@if (arrival().prevailing; as prevailing) {
+  <app-arrival-wind-line [line]="prevailing" />
+} @else {
+  <p class="muted">The forecast gives no wind for that time.</p>
+}
