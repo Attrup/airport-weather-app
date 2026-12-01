@@ -31,6 +31,14 @@ export interface Wind {
   directionDegrees: number | null;
 }
 
+export interface WindComponents {
+  runwayHeadingDegrees: number;
+  /** Negative is a tailwind. */
+  headwindKnots: number | null;
+  /** Negative is a wind from the left. */
+  crosswindKnots: number | null;
+}
+
 export interface CloudLayer {
   coverage: CloudCoverage | null;
   altitudeFeet: number | null;
@@ -45,5 +53,6 @@ export interface AirportWeather {
   pressure: Pressure | null;
   visibility: Visibility | null;
   wind: Wind | null;
+  windComponents: WindComponents | null;
   cloudLayers: CloudLayer[] | null;
 }

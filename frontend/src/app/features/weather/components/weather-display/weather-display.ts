@@ -8,6 +8,7 @@ import { RawMetarCard } from './components/raw-metar-card/raw-metar-card';
 import { TemperatureCard } from './components/temperature-card/temperature-card';
 import { VisibilityCard } from './components/visibility-card/visibility-card';
 import { WindCard } from './components/wind-card/wind-card';
+import { WindComponentsCard } from './components/wind-components-card/wind-components-card';
 
 @Component({
   selector: 'app-weather-display',
@@ -18,6 +19,7 @@ import { WindCard } from './components/wind-card/wind-card';
     PressureCard,
     VisibilityCard,
     WindCard,
+    WindComponentsCard,
     CloudLayersCard,
     RawMetarCard,
   ],

@@ -18,6 +18,7 @@ describe('WeatherDisplay', () => {
     pressure: null,
     visibility: null,
     wind: null,
+    windComponents: null,
     cloudLayers: null,
   };
 
@@ -30,6 +31,7 @@ describe('WeatherDisplay', () => {
       pressure: { hectopascals: 1028, inchesOfMercury: 30.36, reportedInHectopascals: true },
       visibility: { meters: 6000, statuteMiles: 3.73 },
       wind: { speedKnots: 9, directionDegrees: 190 },
+      windComponents: { runwayHeadingDegrees: 220, headwindKnots: 8.6, crosswindKnots: -5.2 },
       cloudLayers: [{ coverage: 'Broken', altitudeFeet: 400, isCeiling: true }],
     });
     const text = element.textContent ?? '';
@@ -45,6 +47,9 @@ describe('WeatherDisplay', () => {
       '3.7 SM',
       '9 kt',
       '190°',
+      'Runway heading 220°',
+      '9 kt Headwind',
+      '5 kt from Left',
       'Broken',
       '400 ft',
       'Ceiling',
@@ -62,8 +67,8 @@ describe('WeatherDisplay', () => {
       wind: { speedKnots: null, directionDegrees: null },
     });
 
-    // observation time, 1 temperature, 2 pressure, 2 visibility, 2 wind values, the missing cloud layers and the missing raw METAR
-    expect((element.textContent ?? '').match(/N\/A/g)).toHaveLength(10);
+    // observation time, 1 temperature, 2 pressure, 2 visibility, 2 wind values, the missing cloud layers and the missing raw METAR and 2 wind components
+    expect((element.textContent ?? '').match(/N\/A/g)).toHaveLength(12);
   });
 
   it('lists every cloud layer, however many there are', async () => {

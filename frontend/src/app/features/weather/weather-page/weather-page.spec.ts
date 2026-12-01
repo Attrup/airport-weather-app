@@ -40,6 +40,7 @@ describe('WeatherPage', () => {
       pressure: null,
       visibility: null,
       wind: null,
+      windComponents: null,
       cloudLayers: null,
     };
     getAirportWeather.mockReturnValue(of(weather));
