@@ -8,3 +8,7 @@
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 16px;
 }
+
+.wide {
+  grid-column: 1 / -1;
+}

@@ -1,0 +1,27 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>Cloud layers</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    @let items = layers();
+    @if (items === null) {
+      <p class="note">{{ null | na }}</p>
+    } @else if (items.length === 0) {
+      <p class="note">No cloud layers reported.</p>
+    } @else {
+      <mat-list class="layers">
+        @for (layer of items; track $index) {
+          <mat-list-item class="layer">
+            <span matListItemTitle>{{ coverageLabel(layer) | na }}</span>
+            <span matListItemLine>
+              {{ layer.altitudeFeet | number: '1.0-0' | na: ' ft' }}
+              @if (layer.isCeiling === true) {
+                <span class="ceiling">Ceiling</span>
+              }
+            </span>
+          </mat-list-item>
+        }
+      </mat-list>
+    }
+  </mat-card-content>
+</mat-card>

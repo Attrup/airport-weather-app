@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AirportWeather } from '../../../../core/models/airport-weather.model';
+import { AirportWeather, CloudLayer } from '../../../../core/models/airport-weather.model';
 import { WeatherDisplay } from './weather-display';
 
 describe('WeatherDisplay', () => {
@@ -26,7 +26,7 @@ describe('WeatherDisplay', () => {
       pressure: { hectopascals: 1028, inchesOfMercury: 30.36, reportedInHectopascals: true },
       visibility: { meters: 6000, statuteMiles: 3.73 },
       wind: { speedKnots: 9, directionDegrees: 190 },
-      cloudLayers: null,
+      cloudLayers: [{ coverage: 'Broken', altitudeFeet: 400, isCeiling: true }],
     });
     const text = element.textContent ?? '';
 
@@ -39,6 +39,9 @@ describe('WeatherDisplay', () => {
       '3.7 SM',
       '9 kt',
       '190°',
+      'Broken',
+      '400 ft',
+      'Ceiling',
     ]) {
       expect(text).toContain(expected);
     }
@@ -53,7 +56,19 @@ describe('WeatherDisplay', () => {
       wind: { speedKnots: null, directionDegrees: null },
     });
 
-    // 1 temperature, 2 pressure, 2 visibility and 2 wind values
-    expect((element.textContent ?? '').match(/N\/A/g)).toHaveLength(7);
+    // 1 temperature, 2 pressure, 2 visibility, 2 wind values, and the missing cloud layers
+    expect((element.textContent ?? '').match(/N\/A/g)).toHaveLength(8);
+  });
+
+  it('lists every cloud layer, however many there are', async () => {
+    const layers: CloudLayer[] = Array.from({ length: 30 }, (_, i) => ({
+      coverage: 'Scattered',
+      altitudeFeet: 1000 + i * 100,
+      isCeiling: false,
+    }));
+
+    const element = await render({ ...empty, cloudLayers: layers });
+
+    expect(element.querySelectorAll('mat-list-item')).toHaveLength(30);
   });
 });
