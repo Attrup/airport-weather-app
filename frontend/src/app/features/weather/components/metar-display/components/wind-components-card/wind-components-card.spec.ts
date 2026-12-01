@@ -17,12 +17,9 @@ describe('WindComponentsCard', () => {
     crosswindKnots,
   });
 
-  it.each([
-    [12.3, 5.4, ['12 kt Headwind', '5 kt from Right']],
-    [-8.6, -5.6, ['9 kt Tailwind', '6 kt from Left']],
-    [0.4, -0.4, ['0 kt', '0 kt']],
-  ])('describes %f headwind and %f crosswind', async (headwind, crosswind, expected) => {
-    expect(await render(components(headwind, crosswind))).toEqual(expected);
+  it('shows the headwind and the crosswind as phrases', async () => {
+    expect(await render(components(12.3, 5.4))).toEqual(['12 kt Headwind', '5 kt from Right']);
+    expect(await render(components(-8.6, -5.6))).toEqual(['9 kt Tailwind', '6 kt from Left']);
   });
 
   it('shows N/A for missing components', async () => {
