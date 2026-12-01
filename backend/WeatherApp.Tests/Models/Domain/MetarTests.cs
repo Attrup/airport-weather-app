@@ -7,7 +7,7 @@ public class MetarTests
     private const double RunwayHeading = 220;
 
     private static Metar WithWind(double? speedKnots, int? directionDegrees) =>
-        new(null, null, null, null, null, null, null, null, speedKnots, directionDegrees, null);
+        new(null, null, null, null, null, null, null, null, speedKnots, directionDegrees, null, null);
 
     [Theory]
     [InlineData(220, 20, 0)] // straight down the runway: all headwind

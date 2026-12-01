@@ -1,4 +1,5 @@
 using NSubstitute;
+using WeatherApp.Api.Exceptions;
 using WeatherApp.Api.Clients;
 using WeatherApp.Api.Models.Domain;
 using WeatherApp.Api.Models.Responses;
@@ -33,6 +34,7 @@ public class WeatherServiceTests
             VisibilityStatuteMiles: 3.73,
             WindSpeedKnots: 9.0,
             WindDirectionDegrees: 190,
+            WindGustKnots: 15.0,
             CloudLayers: layers));
 
         var result = await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
@@ -51,7 +53,7 @@ public class WeatherServiceTests
     [Fact]
     public async Task GetAirportWeatherAsync_MissingValues_AreNullNotDefaulted()
     {
-        Returns(new Metar(null, null, null, null, null, null, null, null, null, null, null));
+        Returns(new Metar(null, null, null, null, null, null, null, null, null, null, null, null));
 
         var result = await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
 
@@ -69,7 +71,7 @@ public class WeatherServiceTests
     [Fact]
     public async Task GetAirportWeatherAsync_Wind_ReturnsComponentsForTheFixedRunwayHeading()
     {
-        Returns(new Metar(null, null, null, null, null, null, null, null, 10.0, 250, null));
+        Returns(new Metar(null, null, null, null, null, null, null, null, 10.0, 250, null, null));
 
         var result = await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
 
@@ -79,6 +81,16 @@ public class WeatherServiceTests
         Assert.Equal(5.0, components.CrosswindKnots!.Value, precision: 2);
     }
 
+    [Fact]
+    public async Task GetAirportWeatherAsync_NoMetar_ThrowsWeatherNotAvailable()
+    {
+        _client.FetchAirportReportAsync(_icao, Arg.Any<CancellationToken>())
+            .Returns(new AirportReport(null, null));
+
+        await Assert.ThrowsAsync<WeatherNotAvailableException>(
+            () => _service.GetAirportWeatherAsync(_icao, CancellationToken.None));
+    }
+
     private void Returns(Metar metar) =>
-        _client.FetchAirportWeatherAsync(_icao, Arg.Any<CancellationToken>()).Returns(metar);
+        _client.FetchAirportReportAsync(_icao, Arg.Any<CancellationToken>()).Returns(new AirportReport(metar, null));
 }

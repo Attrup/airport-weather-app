@@ -15,6 +15,7 @@ public sealed record Metar(
     double? VisibilityStatuteMiles,
     double? WindSpeedKnots,
     int? WindDirectionDegrees,
+    double? WindGustKnots,
     IReadOnlyList<CloudLayer>? CloudLayers)
 {
     /// <summary>

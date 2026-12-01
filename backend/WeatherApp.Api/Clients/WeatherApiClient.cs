@@ -10,7 +10,7 @@ public class WeatherApiClient(HttpClient httpClient) : IWeatherApiClient
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public async Task<Metar> FetchAirportWeatherAsync(Icao icao, CancellationToken cancellationToken)
+    public async Task<AirportReport> FetchAirportReportAsync(Icao icao, CancellationToken cancellationToken)
     {
         WeatherReportDto? report;
         try
@@ -43,9 +43,11 @@ public class WeatherApiClient(HttpClient httpClient) : IWeatherApiClient
             throw new WeatherServiceUnavailableException("Weather API request timed out.", ex);
         }
 
-        var conditions = report?.Report?.Conditions
-            ?? throw new WeatherNotAvailableException(icao);
+        var conditions = report?.Report?.Conditions;
+        var forecast = report?.Report?.Forecast;
 
-        return MetarMapper.ToMetar(conditions);
+        return new AirportReport(
+            conditions is null ? null : MetarMapper.ToMetar(conditions),
+            forecast is null ? null : TafMapper.ToTaf(forecast));
     }
 }

@@ -1,4 +1,5 @@
 using WeatherApp.Api.Clients;
+using WeatherApp.Api.Exceptions;
 using WeatherApp.Api.Models.Domain;
 using WeatherApp.Api.Models.Responses;
 
@@ -12,7 +13,8 @@ public class WeatherService(IWeatherApiClient weatherApiClient) : IWeatherServic
 
     public async Task<AirportWeatherResponse> GetAirportWeatherAsync(Icao icao, CancellationToken cancellationToken)
     {
-        var metar = await weatherApiClient.FetchAirportWeatherAsync(icao, cancellationToken);
+        var report = await weatherApiClient.FetchAirportReportAsync(icao, cancellationToken);
+        var metar = report.Metar ?? throw new WeatherNotAvailableException(icao);
 
         return new AirportWeatherResponse(
             icao.Value,
