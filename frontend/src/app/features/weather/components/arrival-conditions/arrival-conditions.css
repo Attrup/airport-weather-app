@@ -8,10 +8,6 @@
   max-width: calc(100vw - 32px);
 }
 
-:host([hidden]) {
-  display: none;
-}
-
 .panel {
   --mat-card-outlined-outline-color: var(--mat-sys-primary);
   display: flex;

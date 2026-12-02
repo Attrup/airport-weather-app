@@ -296,15 +296,13 @@ describe('WeatherPage', () => {
     const panel = () => page().querySelector<HTMLElement>('app-arrival-conditions');
     const timeField = () => page().querySelector<HTMLInputElement>('app-arrival-conditions input')!;
 
-    it('is offered on the weather report and the TAF views, but not on the METAR view', async () => {
+    it('is offered on every view when there is a forecast', async () => {
       getAirportWeather.mockReturnValue(of(withBoth));
 
-      await open('/EKCH');
-      expect(panel()?.hidden).toBe(false);
-      await open('/EKCH/taf');
-      expect(panel()?.hidden).toBe(false);
-      await open('/EKCH/metar');
-      expect(panel()?.hidden).toBe(true);
+      for (const path of ['/EKCH', '/EKCH/taf', '/EKCH/metar']) {
+        await open(path);
+        expect(panel(), path).not.toBeNull();
+      }
     });
 
     it('is not offered when there is no forecast', async () => {

@@ -1,4 +1,4 @@
-<main class="page" [class.with-arrival-conditions]="showArrivalConditions()">
+<main class="page" [class.with-arrival-conditions]="!!report()?.taf">
   <h1 class="title">Airport Weather</h1>
   <app-airport-search
     [currentIcao]="icao()"
@@ -75,12 +75,8 @@
 
 @if (report(); as current) {
   @if (current.taf; as taf) {
-    <!-- Hidden rather than removed on the METAR view, so that what was entered is kept. -->
-    <app-arrival-conditions
-      [hidden]="!showArrivalConditions()"
-      [taf]="taf"
-      [runwayHeadingDegrees]="current.runwayHeadingDegrees"
-    />
+    <!-- Outside the views, so that what was entered is kept when the view changes. -->
+    <app-arrival-conditions [taf]="taf" [runwayHeadingDegrees]="current.runwayHeadingDegrees" />
   }
 }
 

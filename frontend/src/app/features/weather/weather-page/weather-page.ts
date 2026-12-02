@@ -75,11 +75,6 @@ export class WeatherPage {
     this.weather.isLoading() || this.errorType() ? undefined : this.weather.value(),
   );
 
-  // The arrival conditions are worked out from the forecast, so it is for the views that show one.
-  protected readonly showArrivalConditions = computed(
-    () => !!this.report()?.taf && this.activeView() !== 'metar',
-  );
-
   protected search(icao: string): void {
     const airport = icao.toUpperCase();
 
