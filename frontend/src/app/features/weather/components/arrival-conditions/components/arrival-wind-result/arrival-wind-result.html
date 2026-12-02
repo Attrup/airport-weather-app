@@ -8,3 +8,10 @@
 } @else {
   <p class="muted">The forecast gives no wind for that time.</p>
 }
+
+@if (arrival().variations.length > 0) {
+  <h3 class="section-title">Temporary and probable conditions</h3>
+  @for (variation of arrival().variations; track $index) {
+    <app-arrival-wind-line class="variation" [line]="variation" />
+  }
+}

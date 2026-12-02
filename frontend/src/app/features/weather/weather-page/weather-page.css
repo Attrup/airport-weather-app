@@ -37,3 +37,8 @@
 .tab-label {
   pointer-events: auto;
 }
+
+/* Room for the arrival conditions panel, which floats over the bottom of the window. */
+.with-arrival-conditions {
+  padding-bottom: 420px;
+}

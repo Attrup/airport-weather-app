@@ -291,4 +291,44 @@ describe('WeatherPage', () => {
       expect(isDisabled('TAF')).toBe(false);
     });
   });
+
+  describe('arrival conditions', () => {
+    const panel = () => page().querySelector<HTMLElement>('app-arrival-conditions');
+    const timeField = () => page().querySelector<HTMLInputElement>('app-arrival-conditions input')!;
+
+    it('is offered on the weather report and the TAF views, but not on the METAR view', async () => {
+      getAirportWeather.mockReturnValue(of(withBoth));
+
+      await open('/EKCH');
+      expect(panel()?.hidden).toBe(false);
+      await open('/EKCH/taf');
+      expect(panel()?.hidden).toBe(false);
+      await open('/EKCH/metar');
+      expect(panel()?.hidden).toBe(true);
+    });
+
+    it('is not offered when there is no forecast', async () => {
+      getAirportWeather.mockReturnValue(of(withMetar));
+
+      await open('/EKCH');
+
+      expect(panel()).toBeNull();
+    });
+
+    it('keeps the time that was entered when the view changes', async () => {
+      getAirportWeather.mockReturnValue(of(withBoth));
+      await open('/EKCH');
+      timeField().value = '20:00';
+      timeField().dispatchEvent(new Event('input'));
+
+      for (const link of ['METAR', 'TAF']) {
+        Array.from(page().querySelectorAll<HTMLElement>('a[mat-tab-link]'))
+          .find((tab) => tab.textContent?.trim() === link)!
+          .click();
+        await harness.fixture.whenStable();
+      }
+
+      expect(timeField().value).toBe('20:00');
+    });
+  });
 });

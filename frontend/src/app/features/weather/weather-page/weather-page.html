@@ -1,4 +1,4 @@
-<main class="page">
+<main class="page" [class.with-arrival-conditions]="showArrivalConditions()">
   <h1 class="title">Airport Weather</h1>
   <app-airport-search
     [currentIcao]="icao()"
@@ -72,6 +72,17 @@
     }
   </mat-tab-nav-panel>
 </main>
+
+@if (report(); as current) {
+  @if (current.taf; as taf) {
+    <!-- Hidden rather than removed on the METAR view, so that what was entered is kept. -->
+    <app-arrival-conditions
+      [hidden]="!showArrivalConditions()"
+      [taf]="taf"
+      [runwayHeadingDegrees]="current.runwayHeadingDegrees"
+    />
+  }
+}
 
 <ng-template #metarSection let-report>
   @if (report.metar; as metar) {

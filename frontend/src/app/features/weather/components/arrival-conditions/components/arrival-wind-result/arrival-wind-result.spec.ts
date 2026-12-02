@@ -26,6 +26,7 @@ describe('ArrivalWindResult', () => {
   };
 
   const prevailing = line('Base', '2026-12-01T18:00:00+00:00', '2026-12-02T09:00:00+00:00');
+  const temporary = line('Temporary', '2026-12-02T01:00:00+00:00', '2026-12-02T03:00:00+00:00');
 
   async function render(arrival: Partial<ArrivalWind>): Promise<string> {
     const fixture = TestBed.createComponent(ArrivalWindResult);
@@ -47,11 +48,21 @@ describe('ArrivalWindResult', () => {
     expect(text).toContain('Runway heading 220°');
     expect(text).toContain('Initial conditions');
     expect(text).toContain('14 kt Headwind');
+    expect(text).not.toContain('Temporary and probable conditions');
   });
 
   it('says so when the forecast gives no wind for the time', async () => {
     expect(await render({ prevailing: null })).toContain(
       'The forecast gives no wind for that time.',
     );
+  });
+
+  it('lists the temporary and probable conditions below the prevailing wind', async () => {
+    const text = await render({ variations: [temporary] });
+
+    expect(text.indexOf('Initial conditions')).toBeLessThan(
+      text.indexOf('Temporary and probable conditions'),
+    );
+    expect(text).toContain('2 Dec, 01:00 – 03:00 UTC');
   });
 });

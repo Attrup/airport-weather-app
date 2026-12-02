@@ -8,6 +8,7 @@ import { Router, RouterLink } from '@angular/router';
 import { WeatherError, WeatherErrorType } from '../../../core/models/weather-error.model';
 import { WeatherService } from '../../../core/services/weather.service';
 import { AirportSearch } from '../components/airport-search/airport-search';
+import { ArrivalConditions } from '../components/arrival-conditions/arrival-conditions';
 import { MetarDisplay } from '../components/metar-display/metar-display';
 import { TafDisplay } from '../components/taf-display/taf-display';
 import { WeatherEmptyState } from '../components/weather-empty-state/weather-empty-state';
@@ -28,6 +29,7 @@ type WeatherView = 'report' | 'metar' | 'taf';
     WeatherErrorState,
     MetarDisplay,
     TafDisplay,
+    ArrivalConditions,
   ],
   templateUrl: './weather-page.html',
   styleUrl: './weather-page.css',
@@ -71,6 +73,11 @@ export class WeatherPage {
   /** The weather to show, once it has been loaded without failing. */
   protected readonly report = computed(() =>
     this.weather.isLoading() || this.errorType() ? undefined : this.weather.value(),
+  );
+
+  // The arrival conditions are worked out from the forecast, so it is for the views that show one.
+  protected readonly showArrivalConditions = computed(
+    () => !!this.report()?.taf && this.activeView() !== 'metar',
   );
 
   protected search(icao: string): void {

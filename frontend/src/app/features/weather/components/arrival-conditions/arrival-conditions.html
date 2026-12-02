@@ -1,0 +1,19 @@
+<mat-card class="panel" appearance="outlined" [class.warning]="hasWarning()">
+  <mat-card-header class="header">
+    <mat-icon mat-card-avatar class="icon">flight_land</mat-icon>
+    <mat-card-title class="title">Arrival conditions</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content class="content">
+    <app-arrival-time-form [taf]="taf()" (arrivalTime)="calculate($event)" />
+
+    @if (arrival(); as result) {
+      <section class="result" aria-live="polite">
+        <app-arrival-wind-result
+          [arrival]="result"
+          [runwayHeadingDegrees]="runwayHeadingDegrees()"
+        />
+      </section>
+    }
+  </mat-card-content>
+</mat-card>
