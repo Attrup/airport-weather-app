@@ -9,18 +9,23 @@
         >
       }
     </mat-card-title>
-    <button
-      mat-icon-button
-      class="minimise"
-      type="button"
-      [attr.aria-label]="
-        minimised() ? 'Show the arrival conditions' : 'Minimise the arrival conditions'
-      "
-      [attr.aria-expanded]="!minimised()"
-      (click)="toggleMinimised()"
-    >
-      <mat-icon>{{ minimised() ? 'expand_less' : 'expand_more' }}</mat-icon>
-    </button>
+    <div class="actions">
+      @if (!minimised()) {
+        <app-arrival-help [runwayHeadingDegrees]="runwayHeadingDegrees()" />
+      }
+      <button
+        mat-icon-button
+        class="minimise"
+        type="button"
+        [attr.aria-label]="
+          minimised() ? 'Show the arrival conditions' : 'Minimise the arrival conditions'
+        "
+        [attr.aria-expanded]="!minimised()"
+        (click)="toggleMinimised()"
+      >
+        <mat-icon>{{ minimised() ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+    </div>
   </mat-card-header>
 
   <!-- Hidden rather than removed, so that what was entered is kept. -->

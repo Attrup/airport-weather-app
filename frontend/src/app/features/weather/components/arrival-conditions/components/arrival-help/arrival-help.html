@@ -1,0 +1,49 @@
+<button
+  mat-icon-button
+  class="help"
+  type="button"
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  aria-label="How the arrival conditions work"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="open()"
+  (click)="toggle()"
+>
+  <mat-icon>help</mat-icon>
+</button>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayPositions]="positions"
+  (overlayOutsideClick)="close($event, origin.elementRef.nativeElement)"
+  (overlayKeydown)="$event.key === 'Escape' && open.set(false)"
+  (detach)="open.set(false)"
+>
+  <div class="popover" role="dialog" aria-label="How the arrival conditions work">
+    <h2 class="heading">How it works</h2>
+    <ul class="points">
+      <li>
+        Enter the time you arrive, in UTC. It is taken as the earliest time within the forecast that
+        is not in the past.
+      </li>
+      <li>
+        The wind is the forecast wind at that time, against a runway heading of
+        {{ runwayHeadingDegrees() }}°, which is assumed.
+      </li>
+      <li>
+        The prevailing forecast is shown first. Temporary and probable conditions are listed apart
+        from it, and only when their wind differs.
+      </li>
+      <li>
+        The steady wind speed is used. Gusts are shown for information and are not part of the
+        calculation.
+      </li>
+      <li>
+        A warning is shown for a tailwind above {{ limits.tailwind }} kt, a crosswind above
+        {{ limits.crosswind }} kt or a headwind above {{ limits.headwind }} kt.
+      </li>
+    </ul>
+  </div>
+</ng-template>

@@ -129,6 +129,16 @@ describe('ArrivalConditions', () => {
     expect(text()).toContain('Forecast wind 200° at 15 kt');
   });
 
+  it('offers the help only while it is not minimised', async () => {
+    expect(element().querySelector('app-arrival-help')).not.toBeNull();
+
+    await toggleMinimised();
+    expect(element().querySelector('app-arrival-help')).toBeNull();
+
+    await toggleMinimised();
+    expect(element().querySelector('app-arrival-help')).not.toBeNull();
+  });
+
   it('shows a warning icon and stays red while minimised, but only when a warning applies', async () => {
     await enter('10:00');
     expect(warningIcon()).toBeNull();

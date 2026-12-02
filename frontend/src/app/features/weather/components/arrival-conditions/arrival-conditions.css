@@ -36,7 +36,8 @@
   color: var(--mat-sys-error);
 }
 
-.minimise {
+.actions {
+  display: flex;
   margin-left: auto;
 }
 

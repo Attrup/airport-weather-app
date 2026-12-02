@@ -4,6 +4,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { Taf } from '../../../../core/models/airport-weather.model';
 import { ArrivalWind, calculateArrivalWind, hasWarnings } from '../../../../core/wind/arrival-wind';
+import { ArrivalHelp } from './components/arrival-help/arrival-help';
 import { ArrivalTimeForm } from './components/arrival-time-form/arrival-time-form';
 import { ArrivalWindResult } from './components/arrival-wind-result/arrival-wind-result';
 
@@ -14,7 +15,14 @@ import { ArrivalWindResult } from './components/arrival-wind-result/arrival-wind
  */
 @Component({
   selector: 'app-arrival-conditions',
-  imports: [MatButtonModule, MatCardModule, MatIconModule, ArrivalTimeForm, ArrivalWindResult],
+  imports: [
+    MatButtonModule,
+    MatCardModule,
+    MatIconModule,
+    ArrivalHelp,
+    ArrivalTimeForm,
+    ArrivalWindResult,
+  ],
   templateUrl: './arrival-conditions.html',
   styleUrls: ['../shared/card-icon.css', './arrival-conditions.css'],
 })
