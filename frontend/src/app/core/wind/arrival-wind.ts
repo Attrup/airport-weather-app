@@ -66,7 +66,10 @@ export interface ArrivalWind {
   arrivalTime: Date;
   /** The wind of the prevailing forecast, or null when no period covers the time or none states a wind. */
   prevailing: ArrivalWindLine | null;
-  /** The temporary and probable conditions that cover the time and state a wind, in order of start time. */
+  /**
+   * The temporary and probable conditions that cover the time and state a wind that differs from the prevailing
+   * wind, in order of start time.
+   */
   variations: ArrivalWindLine[];
 }
 
@@ -75,7 +78,8 @@ export interface ArrivalWind {
  *
  * The prevailing wind is the one of the period that covers the time. A period that does not state a wind has the
  * wind of the period before it, as an unstated value is unchanged. Temporary and probable groups that cover the time
- * are listed apart from it, as they only deviate from the prevailing weather.
+ * are listed apart from it, as they only deviate from the prevailing weather. One that states the same wind as the
+ * prevailing wind deviates in nothing that is shown, so it is left out.
  */
 export function calculateArrivalWind(
   forecast: Pick<Taf, 'periods' | 'variations'>,
@@ -105,7 +109,8 @@ export function calculateArrivalWind(
     prevailing,
     variations: byStart(forecast.variations)
       .filter(covers)
-      .flatMap((group) => toLine(group, runwayHeadingDegrees) ?? []),
+      .flatMap((group) => toLine(group, runwayHeadingDegrees) ?? [])
+      .filter((line) => !prevailing || !isSameWind(line.wind, prevailing.wind)),
   };
 }
 
@@ -157,6 +162,15 @@ function toLine(group: TafGroup, runwayHeadingDegrees: number): ArrivalWindLine 
     runwayHeadingDegrees,
   );
   return { group, wind, components, warnings: components ? windWarnings(components) : [] };
+}
+
+// Speed, direction and gust are all shown, so a change in any of them is a difference.
+function isSameWind(a: Wind, b: Wind): boolean {
+  return (
+    a.speedKnots === b.speedKnots &&
+    a.directionDegrees === b.directionDegrees &&
+    a.gustKnots === b.gustKnots
+  );
 }
 
 function byStart(groups: TafGroup[]): TafGroup[] {

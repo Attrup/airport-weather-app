@@ -187,6 +187,42 @@ describe('calculateArrivalWind', () => {
     expect(arrival.variations[0].components?.headwindKnots).toBeCloseTo(15.32, 2);
     expect(arrival.variations[0].components?.crosswindKnots).toBeCloseTo(-12.86, 2);
   });
+
+  it('leaves out the variations that state the same wind as the prevailing wind', () => {
+    const wind = { speedKnots: 15, directionDegrees: 200, gustKnots: 25 };
+    const same = group('Temporary', '2026-12-02T01:00:00+00:00', '2026-12-02T03:00:00+00:00', wind);
+    const gustier = group('Probable', '2026-12-02T01:00:00+00:00', '2026-12-02T03:00:00+00:00', {
+      ...wind,
+      gustKnots: 35,
+    });
+    const turned = group('Temporary', '2026-12-02T01:00:00+00:00', '2026-12-02T03:00:00+00:00', {
+      ...wind,
+      directionDegrees: 210,
+    });
+
+    const arrival = calculateArrivalWind(
+      { periods: [base], variations: [same, gustier, turned] },
+      runway,
+      utc('2026-12-02T02:00'),
+    );
+
+    expect(arrival.variations.map((line) => line.group)).toEqual([gustier, turned]);
+  });
+
+  it('lists a variation when the forecast has no prevailing wind to compare it with', () => {
+    const noWind = group('Base', '2026-12-01T18:00:00+00:00', '2026-12-02T09:00:00+00:00', null);
+    const variation = group('Temporary', '2026-12-02T01:00:00+00:00', '2026-12-02T03:00:00+00:00', {
+      speedKnots: 15,
+    });
+
+    const arrival = calculateArrivalWind(
+      { periods: [noWind], variations: [variation] },
+      runway,
+      utc('2026-12-02T02:00'),
+    );
+
+    expect(arrival.variations.map((line) => line.group)).toEqual([variation]);
+  });
 });
 
 describe('windWarnings', () => {
