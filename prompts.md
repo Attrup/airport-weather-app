@@ -169,3 +169,23 @@ Next we'll tackle some UX improvements. Currently a user can only get both METAR
 All tabs should originate from the current weather-page such that they share one retrieved AirportWeatherResponse model, and thus don't have to re-fetch every time a tab is changed. The separate tab pages should account for that a response might only contain METAR or TAF. Do this by disabling a tab and provide a suitable tooltip when the response does not contain its model.
 
 Please sketch out a plan for implementing this behaviour
+
+---
+## Task 07
+
+We will now look into a QOL feature for the users. Functionality should be added such that a user is able to specify a time of arrival at the searched airport, then based on the forecast, the wind components at the arrival time should be computed. 
+If any of the following criteria are met a warning should be displayed:
+
+- Tailwind > 0
+- Crosswind > 15
+- Headwind > 50
+
+We already have most of the math implemented on the Metar domain model, so it could be extracted into a service and reused for this. However that would require a lot of infrastructure to utilise, and as all the data is already available in the front end, this feature should be implemented entirely client side, as that should be simpler and not offload work to the backend when it could be easily done in the front end. 
+
+As this will rely on the runway heading, and that is currently only provided in the Metar data, it should be extracted from the WindComponents model and placed directly on the AirportWeatherResponse alongside the icao, Metar and taf data such that this new feature can reuse that value.
+
+UI wise I'd like a small component placed similarly to how chat windows work on most websites i.e. overlaying the page content along the bottom of the window. It should have a input field for arrival time and react to enter being pressed, as well as have a small check / search button, this could be an icon button. Apply some input validation to this field or use a dedicated time input if available.
+
+Functionally it should compute the wind components at the entered arrival time based on the TAF and display that in the component, if any of the warning criteria are met the outline of the component should turn red (default to blue) and a warning text be displayed as well.
+
+Based on the above specification, please sketch a plan for the implementation that we can refine
