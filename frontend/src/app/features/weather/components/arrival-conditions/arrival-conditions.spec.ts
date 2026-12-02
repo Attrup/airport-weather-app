@@ -75,6 +75,15 @@ describe('ArrivalConditions', () => {
   const text = () => element().textContent ?? '';
   const isWarning = () => element().querySelector('mat-card')!.classList.contains('warning');
 
+  const minimise = () => element().querySelector<HTMLButtonElement>('button.minimise')!;
+  const content = () => element().querySelector<HTMLElement>('mat-card-content')!;
+  const warningIcon = () => element().querySelector('.minimised-warning');
+
+  async function toggleMinimised(): Promise<void> {
+    minimise().click();
+    await fixture.whenStable();
+  }
+
   it('shows nothing but the field until a time has been entered', () => {
     expect(text()).toContain('Arrival conditions');
     expect(text()).not.toContain('Runway heading');
@@ -105,5 +114,32 @@ describe('ArrivalConditions', () => {
     expect(text()).toContain('Temporary and probable conditions');
     expect(text()).toContain('Crosswind of 21 kt, above 15 kt');
     expect(isWarning()).toBe(true);
+  });
+
+  it('can be minimised to its header and shown again, keeping what was entered', async () => {
+    await enter('20:00');
+
+    await toggleMinimised();
+    expect(content().hidden).toBe(true);
+    expect(minimise().getAttribute('aria-expanded')).toBe('false');
+
+    await toggleMinimised();
+    expect(content().hidden).toBe(false);
+    expect(element().querySelector('input')!.value).toBe('20:00');
+    expect(text()).toContain('Forecast wind 200° at 15 kt');
+  });
+
+  it('shows a warning icon and stays red while minimised, but only when a warning applies', async () => {
+    await enter('10:00');
+    expect(warningIcon()).toBeNull();
+
+    await toggleMinimised();
+    expect(warningIcon()).not.toBeNull();
+    expect(isWarning()).toBe(true);
+
+    await toggleMinimised();
+    await enter('20:00');
+    await toggleMinimised();
+    expect(warningIcon()).toBeNull();
   });
 });

@@ -30,9 +30,24 @@
   font: var(--mat-sys-title-medium);
 }
 
+.minimised-warning {
+  vertical-align: middle;
+  margin-left: 4px;
+  color: var(--mat-sys-error);
+}
+
+.minimise {
+  margin-left: auto;
+}
+
 .content {
   padding-top: 12px;
   overflow-y: auto;
+}
+
+/* Material gives the content a display, which would otherwise win over the hidden attribute. */
+.content[hidden] {
+  display: none;
 }
 
 .result {

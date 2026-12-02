@@ -1,10 +1,30 @@
 <mat-card class="panel" appearance="outlined" [class.warning]="hasWarning()">
   <mat-card-header class="header">
     <mat-icon mat-card-avatar class="icon">flight_land</mat-icon>
-    <mat-card-title class="title">Arrival conditions</mat-card-title>
+    <mat-card-title class="title">
+      Arrival conditions
+      @if (minimised() && hasWarning()) {
+        <mat-icon class="minimised-warning" role="img" aria-hidden="false" aria-label="Warning"
+          >warning</mat-icon
+        >
+      }
+    </mat-card-title>
+    <button
+      mat-icon-button
+      class="minimise"
+      type="button"
+      [attr.aria-label]="
+        minimised() ? 'Show the arrival conditions' : 'Minimise the arrival conditions'
+      "
+      [attr.aria-expanded]="!minimised()"
+      (click)="toggleMinimised()"
+    >
+      <mat-icon>{{ minimised() ? 'expand_less' : 'expand_more' }}</mat-icon>
+    </button>
   </mat-card-header>
 
-  <mat-card-content class="content">
+  <!-- Hidden rather than removed, so that what was entered is kept. -->
+  <mat-card-content class="content" [hidden]="minimised()">
     <app-arrival-time-form [taf]="taf()" (arrivalTime)="calculate($event)" />
 
     @if (arrival(); as result) {
