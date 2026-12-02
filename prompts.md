@@ -189,3 +189,9 @@ UI wise I'd like a small component placed similarly to how chat windows work on 
 Functionally it should compute the wind components at the entered arrival time based on the TAF and display that in the component, if any of the warning criteria are met the outline of the component should turn red (default to blue) and a warning text be displayed as well.
 
 Based on the above specification, please sketch a plan for the implementation that we can refine
+
+---
+## Task 08
+
+*Already handled - nothing done*
+
