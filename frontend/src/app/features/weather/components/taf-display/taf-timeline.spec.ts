@@ -8,6 +8,7 @@ function group(kind: TafGroupKind, validFrom: string | null, validTo: string | n
     validFrom,
     validTo,
     flightRules: null,
+    flightCategory: null,
     wind: null,
     visibility: null,
     cloudLayers: null,

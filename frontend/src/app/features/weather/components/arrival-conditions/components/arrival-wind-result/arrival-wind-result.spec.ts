@@ -11,6 +11,7 @@ describe('ArrivalWindResult', () => {
       validFrom,
       validTo,
       flightRules: null,
+      flightCategory: null,
       wind: null,
       visibility: null,
       cloudLayers: null,

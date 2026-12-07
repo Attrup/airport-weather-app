@@ -39,6 +39,7 @@ describe('WeatherPage', () => {
       wind: null,
       windComponents: null,
       cloudLayers: null,
+      flightCategory: null,
     },
     taf: null,
   };

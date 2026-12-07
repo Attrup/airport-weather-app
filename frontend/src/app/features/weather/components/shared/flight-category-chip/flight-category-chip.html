@@ -1,0 +1,6 @@
+@if (appearance(); as appearance) {
+  <span class="chip" [class]="appearance.cssClass">
+    <mat-icon class="icon">{{ appearance.icon }}</mat-icon>
+    {{ appearance.label }}
+  </span>
+}

@@ -1,0 +1,29 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font: var(--mat-sys-label-large);
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.go {
+  background: #d7f0dc;
+  color: #0b4a1d;
+}
+
+.maybe {
+  background: #fdf0c4;
+  color: #5c4400;
+}
+
+.no-go {
+  background: #fbd9d9;
+  color: #7a0b0b;
+}

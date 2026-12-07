@@ -2,9 +2,12 @@
   <mat-card-header class="header">
     <mat-card-title class="label">{{ label() }}</mat-card-title>
     <mat-card-subtitle class="range">{{ range() | na }}</mat-card-subtitle>
-    @if (flightRules(); as rules) {
-      <span class="flight-rules" [class]="rules.cssClass">{{ rules.label }}</span>
-    }
+    <div class="chips">
+      <app-flight-category-chip [category]="group().flightCategory" />
+      @if (flightRules(); as rules) {
+        <span class="flight-rules" [class]="rules.cssClass">{{ rules.label }}</span>
+      }
+    </div>
   </mat-card-header>
   <mat-card-content>
     @let current = group();

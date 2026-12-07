@@ -9,6 +9,7 @@ describe('TafGroupCard', () => {
     validFrom: null,
     validTo: null,
     flightRules: null,
+    flightCategory: null,
     wind: null,
     visibility: null,
     cloudLayers: null,
@@ -49,6 +50,16 @@ describe('TafGroupCard', () => {
       'IFR',
     );
     expect((await render({})).querySelector('.flight-rules')).toBeNull();
+  });
+
+  it('shows the flight category above the flight rules, and nothing when it is not known', async () => {
+    const element = await render({ flightCategory: 'NoGo', flightRules: 'Ifr' });
+
+    expect(element.querySelector('.chips > app-flight-category-chip .chip')?.textContent).toContain(
+      'No-Go',
+    );
+    expect(element.querySelector('.chips')?.lastElementChild?.classList).toContain('flight-rules');
+    expect((await render({})).querySelector('.chip')).toBeNull();
   });
 
   it('shows the values that the group states', async () => {

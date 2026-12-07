@@ -21,6 +21,7 @@ describe('MetarDisplay', () => {
     wind: null,
     windComponents: null,
     cloudLayers: null,
+    flightCategory: null,
   };
 
   it('shows every group of the weather', async () => {
@@ -33,6 +34,7 @@ describe('MetarDisplay', () => {
       wind: { speedKnots: 9, directionDegrees: 190, gustKnots: 15 },
       windComponents: { headwindKnots: 8.6, crosswindKnots: -5.2 },
       cloudLayers: [{ coverage: 'Broken', altitudeFeet: 400, isCeiling: true }],
+      flightCategory: 'NoGo',
     });
     const text = element.textContent ?? '';
 
@@ -54,6 +56,7 @@ describe('MetarDisplay', () => {
       'Broken',
       '400 ft',
       'Ceiling',
+      'No-Go',
     ]) {
       expect(text).toContain(expected);
     }

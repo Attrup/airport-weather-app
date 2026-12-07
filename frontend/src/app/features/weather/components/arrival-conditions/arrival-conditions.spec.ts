@@ -14,6 +14,7 @@ function group(
     validFrom,
     validTo,
     flightRules: null,
+    flightCategory: null,
     wind: { speedKnots: null, directionDegrees: null, gustKnots: null, ...wind },
     visibility: null,
     cloudLayers: null,

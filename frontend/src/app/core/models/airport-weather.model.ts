@@ -45,6 +45,9 @@ export interface CloudLayer {
   isCeiling: boolean | null;
 }
 
+/** Whether the clouds and the visibility allow a flight. */
+export type FlightCategory = 'Go' | 'Maybe' | 'NoGo';
+
 export interface Metar {
   observedAt: string | null;
   rawMetar: string | null;
@@ -54,6 +57,7 @@ export interface Metar {
   wind: Wind | null;
   windComponents: WindComponents | null;
   cloudLayers: CloudLayer[] | null;
+  flightCategory: FlightCategory | null;
 }
 
 export type FlightRules = 'Unknown' | 'Vfr' | 'Mvfr' | 'Ifr' | 'Lifr';
@@ -67,6 +71,7 @@ export interface TafGroup {
   validFrom: string | null;
   validTo: string | null;
   flightRules: FlightRules | null;
+  flightCategory: FlightCategory | null;
   wind: Wind | null;
   visibility: Visibility | null;
   cloudLayers: CloudLayer[] | null;

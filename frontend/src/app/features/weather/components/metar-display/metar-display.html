@@ -1,4 +1,7 @@
-<h2 class="heading">Current Weather at {{ icao() }}</h2>
+<div class="title">
+  <h2 class="heading">Current Weather at {{ icao() }}</h2>
+  <app-flight-category-chip [category]="metar().flightCategory" />
+</div>
 <p class="observed">
   Observed {{ metar().observedAt | date: 'd MMM y, HH:mm' : 'UTC' | na: ' UTC' }}
 </p>

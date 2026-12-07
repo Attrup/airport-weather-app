@@ -10,6 +10,7 @@ describe('ArrivalWindLine', () => {
     validFrom: '2026-12-02T01:00:00+00:00',
     validTo: '2026-12-02T03:00:00+00:00',
     flightRules: null,
+    flightCategory: null,
     wind: null,
     visibility: null,
     cloudLayers: null,

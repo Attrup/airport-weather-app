@@ -1,5 +1,12 @@
-.heading {
+.title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0 0 4px;
+}
+
+.heading {
+  margin: 0;
   font: var(--mat-sys-headline-small);
 }
 

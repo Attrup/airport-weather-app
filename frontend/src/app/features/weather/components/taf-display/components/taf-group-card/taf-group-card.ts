@@ -3,6 +3,7 @@ import { MatCardModule } from '@angular/material/card';
 import { FlightRules, TafGroup } from '../../../../../../core/models/airport-weather.model';
 import { NaPipe } from '../../../../../../core/pipes/na.pipe';
 import { kindLabel, timeRange } from '../../../../../../core/taf/taf-format';
+import { FlightCategoryChip } from '../../../shared/flight-category-chip/flight-category-chip';
 import { CloudLayersList } from '../../../shared/cloud-layers-list/cloud-layers-list';
 import { VisibilityValues } from '../../../shared/visibility-values/visibility-values';
 import { WindValues } from '../../../shared/wind-values/wind-values';
@@ -17,7 +18,14 @@ const flightRulesLabels: Record<FlightRules, string> = {
 
 @Component({
   selector: 'app-taf-group-card',
-  imports: [MatCardModule, NaPipe, WindValues, VisibilityValues, CloudLayersList],
+  imports: [
+    MatCardModule,
+    NaPipe,
+    FlightCategoryChip,
+    WindValues,
+    VisibilityValues,
+    CloudLayersList,
+  ],
   templateUrl: './taf-group-card.html',
   styleUrl: './taf-group-card.css',
 })
