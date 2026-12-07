@@ -195,3 +195,43 @@ Based on the above specification, please sketch a plan for the implementation th
 
 *Already handled - nothing done*
 
+---
+## Task 09
+
+We're now working on a feature to categorise the weather conditions in both the METAR and TAF into one of the following three:
+
+- Go
+- Maybe
+- No-Go
+
+In order to make it simpler for users to determine if the weather is suitable for flying VFR.
+
+We'll use the cloud layers and visibility to categorise the METAR and each group of the TAF Based on the following set of rules:
+
+- Ignore all cloud layers that are not "Broken" or "Overcast". Few or scattered clouds are okay.
+- Cloud level < 1000 ft = NO-GO
+- Cloud level < 3000 ft = Maybe
+- Otherwise Go
+
+- Visibility < 1500 m = NO-GO
+- Visibility < 5000 m = Maybe
+- Otherwise GO.
+
+Implementation wise I'm leaning towards implementing this in the backend and extending the MetarResponse and TafGroupResponse an enum categorising if the conditions they describe are Go, Maybe or No-Go. That will be more work thant simply implementing it the logic to compute this in the front end. But I'm not a fan of consumers have to process data from a backend call further in order to use it. Before we get in to any implementation, what is the pros and cons of both approaches?
+
+
+**Implementation:**
+
+Okay then, based on that I'm even more firm on my approach, menaing the backend should handle the computations.
+
+Lets create a new enum called FlightCategory with the values Go, Maybe and NoGo. As the logic for determining the category will be needed across both internal domain models, it should be placed in a shared location, maybe even a service. Either way it must not be exclusive to either domain.
+
+Otherwise we follow the initial approach with extending the Responses with a variable for this enum to propagate the data into the front end. 
+
+Data wise we should only make decisions based on data we can actually interpret, meaning if either the cloud layers or the visibility is null, they should not contribute to the Go / NoGo decision. Instead the lowest denominator of the two rule sets should apply, i.e. if Visibility is Go and CloudLayers are Maybe, Maybe should "win".
+
+In the frontend the data should simply be shown as a small chip (in a similar visual style as the ceiling for cloud layers) on each card where the data is available (Metar and Taf group). 
+If null, no chip should be shown.
+Color the chip appropriately for its meaning, i.e. green for Go, yellow for maybe and red for no-go. Add an appropriate icon to each of the three chip styles as well, e.g. checkmark for Go, exclamation mark for MAybe and Warning triangle for NoGo
+
+Please sketch a plan for this
