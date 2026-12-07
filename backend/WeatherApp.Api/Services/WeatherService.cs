@@ -1,6 +1,7 @@
 using WeatherApp.Api.Caching;
 using WeatherApp.Api.Clients;
 using WeatherApp.Api.Models.Domain;
+using WeatherApp.Api.Models.Domain.Conditions;
 using WeatherApp.Api.Models.Domain.Forecasts;
 using WeatherApp.Api.Models.Domain.Observations;
 using WeatherApp.Api.Models.Responses;
@@ -42,7 +43,8 @@ public class WeatherService(
         MapVisibility(metar),
         MapWind(metar),
         MapWindComponents(metar),
-        metar.CloudLayers);
+        metar.CloudLayers,
+        FlightCategoryRules.Categorise(metar.VisibilityMeters, metar.CloudLayers));
 
     private static Temperature? MapTemperature(Metar metar) =>
         metar.TemperatureCelsius is null ? null : new Temperature(metar.TemperatureCelsius);
@@ -75,15 +77,16 @@ public class WeatherService(
         taf.ValidFrom,
         taf.ValidTo,
         taf.RawText,
-        taf.Periods.Select(MapTafGroup).ToList(),
-        taf.Variations.Select(MapTafGroup).ToList());
+        taf.Periods.Select(group => MapTafGroup(taf, group)).ToList(),
+        taf.Variations.Select(group => MapTafGroup(taf, group)).ToList());
 
-    private static TafGroupResponse MapTafGroup(TafGroup group) => new(
+    private static TafGroupResponse MapTafGroup(Taf taf, TafGroup group) => new(
         group.Kind,
         group.ProbabilityPercent,
         group.ValidFrom,
         group.ValidTo,
         group.FlightRules,
+        taf.FlightCategoryOf(group),
         MapWind(group.WindSpeedKnots, group.WindDirectionDegrees, group.WindGustKnots),
         MapVisibility(group.VisibilityMeters, group.VisibilityStatuteMiles),
         group.CloudLayers,

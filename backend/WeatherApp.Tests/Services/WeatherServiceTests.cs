@@ -76,6 +76,18 @@ public class WeatherServiceTests
         Assert.Null(result.Metar!.Wind);
         Assert.Null(result.Metar!.WindComponents);
         Assert.Null(result.Metar!.CloudLayers);
+        Assert.Null(result.Metar!.FlightCategory);
+    }
+
+    [Fact]
+    public async Task GetAirportWeatherAsync_Metar_HasTheFlightCategoryOfItsCloudsAndVisibility()
+    {
+        Returns(new Metar(null, null, null, null, null, null, 6000.0, null, null, null, null,
+            [new CloudLayer(CloudCoverage.Broken, 400.0, true)]));
+
+        var result = await _service.GetAirportWeatherAsync(_icao, CancellationToken.None);
+
+        Assert.Equal(FlightCategory.NoGo, result.Metar!.FlightCategory);
     }
 
     [Fact]
@@ -129,6 +141,22 @@ public class WeatherServiceTests
     }
 
     [Fact]
+    public async Task GetAirportWeatherAsync_Forecast_GivesEachGroupItsFlightCategory()
+    {
+        var period = new TafGroup(
+            TafGroupKind.Base, null, null, null, null, null, null, null, 9000.0, null,
+            [new CloudLayer(CloudCoverage.Broken, 2000.0, true)], null, null);
+        var variation = new TafGroup(
+            TafGroupKind.Temporary, null, null, null, null, null, null, null, 1000.0, null, null, null, null);
+        ReturnsReport(new AirportReport(null, new Taf(null, null, null, null, null, [period], [variation])));
+
+        var taf = (await _service.GetAirportWeatherAsync(_icao, CancellationToken.None)).Taf!;
+
+        Assert.Equal(FlightCategory.Maybe, taf.Periods.Single().FlightCategory);
+        Assert.Equal(FlightCategory.NoGo, taf.Variations.Single().FlightCategory);
+    }
+
+    [Fact]
     public async Task GetAirportWeatherAsync_ForecastGroupStatingNothing_HasNullValues()
     {
         ReturnsReport(new AirportReport(null, new Taf(null, null, null, null, null, [StatingNothing(TafGroupKind.Becoming)], [])));
@@ -139,6 +167,7 @@ public class WeatherServiceTests
         Assert.Null(group.Wind);
         Assert.Null(group.Visibility);
         Assert.Null(group.CloudLayers);
+        Assert.Null(group.FlightCategory);
     }
 
     [Fact]

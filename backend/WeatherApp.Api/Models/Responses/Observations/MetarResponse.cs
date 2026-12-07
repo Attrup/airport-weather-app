@@ -11,4 +11,5 @@ public sealed record MetarResponse(
     Visibility? Visibility,
     Wind? Wind,
     WindComponents? WindComponents,
-    IReadOnlyList<CloudLayer>? CloudLayers);
+    IReadOnlyList<CloudLayer>? CloudLayers,
+    FlightCategory? FlightCategory);

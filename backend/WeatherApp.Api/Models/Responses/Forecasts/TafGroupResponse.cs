@@ -14,6 +14,7 @@ public sealed record TafGroupResponse(
     DateTimeOffset? ValidFrom,
     DateTimeOffset? ValidTo,
     FlightRules? FlightRules,
+    FlightCategory? FlightCategory,
     Wind? Wind,
     Visibility? Visibility,
     IReadOnlyList<CloudLayer>? CloudLayers,
